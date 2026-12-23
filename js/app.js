@@ -9,7 +9,7 @@
 
   // Units of the properties in PEC.MATERIALS.
   var MAT_UNITS = { E: 'GPa', nu: '-', sy: 'MPa', sf: 'MPa', su: 'MPa', rho: 'kg/m³', alpha: 'µm/m·K' };
-  var MATERIALS_VIEW = 'materials', ABOUT_VIEW = 'about', HOME_VIEW = 'home';
+  var MATERIALS_VIEW = 'materials', ABOUT_VIEW = 'about', HOME_VIEW = 'home', GLOSSARY_VIEW = 'glossary';
   // Hand-picked next steps shown under each calculator ("Related calculators").
   var RELATED = {
     'leaf-spring': ['rod-spring', 'folded-leaf-spring', 'cross-spring-pivot', 'buckling'],
@@ -41,6 +41,7 @@
   var SHARE_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.3 10.8l7.4-4.3M8.3 13.2l7.4 4.3" stroke="currentColor" stroke-width="2"/></svg>';
   var GITHUB_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg>';
   var MATERIALS_ART = '<svg viewBox="0 0 160 100" width="160" height="100"><g fill="none" stroke="currentColor" stroke-width="1.5"><rect x="22" y="58" width="36" height="24" rx="2" fill="var(--sketch-fill-2)"/><rect x="62" y="40" width="36" height="42" rx="2" fill="var(--sketch-fill)"/><rect x="102" y="22" width="36" height="60" rx="2" fill="var(--accent-soft)" stroke="var(--accent)"/><path d="M14 86h132" stroke-width="2"/></g></svg>';
+  var GLOSSARY_ART = '<svg viewBox="0 0 160 100" width="160" height="100"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M80 24c-12-8-30-9-46-5v62c16-4 34-3 46 5 12-8 30-9 46-5V19c-16-4-34-3-46 5z" fill="var(--sketch-fill)"/><path d="M80 24v62"/><path d="M44 36h24M44 46h24M44 56h18M92 36h24M92 46h24M92 56h18" stroke="var(--accent)"/></g></svg>';
   var FACEBOOK_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H7.9v3h2.6V21h3z"/></svg>';
 
   var state = { view: '', def: null, values: null, snapshotId: null, snapshotName: null, lastResult: null, anim: null, home: null, prev: null };
@@ -106,6 +107,7 @@
     if (!f) html = '<div class="nav-group nav-home">' + navItem(HOME_VIEW, t('Home')) + '</div>' + html;
     var ref = '';
     if (!f || ['materials properties reference', t('Reference'), t('Material properties')].join(' ').toLowerCase().indexOf(f) >= 0) ref += navItem(MATERIALS_VIEW, t('Material properties'));
+    if (!f || ['glossary terms basics', t('Glossary')].concat((PEC.GLOSSARY || []).map(function (g) { return t(g.term); })).join(' ').toLowerCase().indexOf(f) >= 0) ref += navItem(GLOSSARY_VIEW, t('Glossary'));
     if (!f || ['about license author', t('About')].join(' ').toLowerCase().indexOf(f) >= 0) ref += navItem(ABOUT_VIEW, t('About'));
     if (ref) html += '<div class="nav-group"><h2>' + esc(t('Reference')) + '</h2>' + ref + '</div>';
     $('#nav').innerHTML = html || '<p class="empty">' + esc(t('No calculator matches.')) + '</p>';
@@ -206,6 +208,7 @@
     if (id === MATERIALS_VIEW) return openMaterials();
     if (id === ABOUT_VIEW) return openAbout();
     if (id === HOME_VIEW) return openHome();
+    if (id === GLOSSARY_VIEW) return openGlossary();
     var def = PEC.get(id) || PEC.list[0];
     stopHome();
     state.view = 'calc';
@@ -265,7 +268,8 @@
       '</form>' +
       theoryHtml(def) +
       '<div class="calc-side"><div class="card preview" id="previewCard" hidden><div class="preview-head"><h3>' + esc(t('Geometry')) + '</h3>' +
-      (PEC.preview.animates(def.id) ? '<button class="btn small" id="btnAnim" aria-pressed="false" title="' + esc(t('Animate the sketch: load, deflect and release')) + '">' + esc(t('▶ Animate')) + '</button>' : '') +
+      (PEC.preview.animates(def.id) ? '<span class="anim-controls"><input type="range" id="animPos" min="0" max="100" step="1" value="0" aria-label="' + esc(t('Animation position')) + '" title="' + esc(t('Drag to step through the motion')) + '">' +
+        '<button class="btn small" id="btnAnim" aria-pressed="false" title="' + esc(t('Animate the sketch: load, deflect and release')) + '">' + esc(t('▶ Animate')) + '</button></span>' : '') +
       '</div><div id="preview" role="img" aria-label="' + esc(t('Geometry sketch: {name}', { name: t(def.title) })) + '" aria-describedby="previewNotes"></div><p class="preview-caption" id="previewCaption" hidden></p><p class="preview-notes" id="previewNotes"></p></div>' +
       '<div class="card"><h3>' + esc(t('Results')) + '</h3><div id="warnings"></div><table class="results"><tbody id="results"></tbody></table><div class="charts" id="charts"></div></div>' +
       '<div class="card formulas"><h3>' + esc(t('Formulas')) + '</h3><ul id="formulas"></ul>' +
@@ -275,7 +279,14 @@
 
     stopAnim(true);
     bindHelp();
-    if ($('#btnAnim')) $('#btnAnim').onclick = function () { if (state.anim && !state.anim.once) stopAnim(); else startAnim(); };
+    state.scrub = undefined;
+    if ($('#btnAnim')) $('#btnAnim').onclick = function () { if (state.anim && !state.anim.once) stopAnim(); else { state.scrub = undefined; startAnim(); } };
+    // Slider: step through the motion by hand (stops a running animation).
+    if ($('#animPos')) $('#animPos').addEventListener('input', function () {
+      stopAnim(true);
+      state.scrub = Math.min(+this.value / 100, 0.999);
+      drawPreview();
+    });
     $('#form').addEventListener('input', onInput);
     $('#form').addEventListener('change', onInput);
     $('#btnSave').onclick = save;
@@ -410,8 +421,10 @@
   function drawPreview() {
     var card = $('#previewCard');
     if (!card) return;
-    var anim = state.anim ? state.anim.phase : undefined;
+    var anim = state.anim ? state.anim.phase : state.scrub;
     var p = previewFor(sketchColors(), anim);
+    var pos = $('#animPos');
+    if (pos && state.anim) pos.value = Math.round(anim * 100);
     card.hidden = !p;
     if (!p) return;
     $('#preview').innerHTML = p.svg;
@@ -451,6 +464,7 @@
     if (a) root.cancelAnimationFrame(a.raf);
     var btn = $('#btnAnim');
     if (btn) { btn.textContent = t('▶ Animate'); btn.setAttribute('aria-pressed', 'false'); }
+    if (!noRedraw && $('#animPos')) $('#animPos').value = 0;
     if (a && !noRedraw) drawPreview();
   }
 
@@ -761,9 +775,96 @@
     $('#main').innerHTML = '<div class="calc-head"><h2>' + esc(t('Material properties')) + '</h2>' +
       '<p>' + esc(t('Used as presets in the calculators. Where JPE gives a range, the lower bound is used for strength and the midpoint for stiffness and thermal values. Poisson\'s ratio is not part of the JPE table; typical handbook values are shown.')) + '</p>' +
       '<div class="meta">' + esc(t('Source:')) + ' <a href="https://www.jpe-innovations.com/precision-point/common-materials-selection-properties/" target="_blank" rel="noopener">JPE Precision Point – Common materials: Selection and properties</a></div></div>' +
+      materialChartHtml() +
       '<div class="card table-wrap" style="margin-top:16px"><table class="materials"><thead><tr><th>' + esc(t('Material')) + '</th>' + head('E', 'GPa') + head('ρ', 'kg/m³') + head('σ₀.₂', 'MPa') + head('σ_max', 'MPa') + head('σ_fatigue', 'MPa') + head('α', 'µm/m·K') + head('c', 'J/kg·K') + head('λ', 'W/m·K') + '<th>ν (' + esc(t('typ.')) + ')</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
       correctionsHtml({ items: cite.items.map(function (it, n) { return { text: (notes[n].corrected ? '† ' : '? ') + (n + 1) + ' ' + t(notes[n].m) + ': ' + t(it.text), nums: it.nums, raw: true }; }), refs: cite.refs }, t('Differences from the JPE table'), t('† corrected from the literature, ? JPE value kept but questionable.'));
+    bindMaterialChart();
     enterView();
+  }
+
+  // Bar chart comparing the materials on one property; the explanation says what the number means.
+  var MAT_METRICS = [
+    { id: 'E', label: function () { return t('Stiffness E'); }, unit: 'GPa', get: function (m) { return m.E; },
+      info: function () { return t('Young\'s modulus: how much a part deflects under load for the same shape. Higher is stiffer.'); } },
+    { id: 'spec', label: function () { return t('Specific stiffness E/ρ'); }, fixedUnit: 'GPa·cm³/g', get: function (m) { return m.E && m.rho ? m.E / (m.rho / 1000) : null; },
+      info: function () { return t('Stiffness per mass: sets the eigenfrequency of a part for a given shape. Higher means lighter and faster structures.'); } },
+    { id: 'sy', label: function () { return t('Yield strength σ₀.₂'); }, unit: 'MPa', get: function (m) { return m.sy; },
+      info: function () { return t('Stress at which the material starts to deform permanently. Use it for static loads.'); } },
+    { id: 'sf', label: function () { return t('Fatigue strength'); }, unit: 'MPa', get: function (m) { return m.sf; },
+      info: function () { return t('Stress amplitude that the material survives for very many cycles. Use it for moving flexures.'); } },
+    { id: 'alpha', label: function () { return t('Thermal expansion α'); }, unit: 'µm/m·K', get: function (m) { return m.alpha; }, low: true,
+      info: function () { return t('Length change per degree. Lower is better for dimensional stability; match it between parts that are joined.'); } },
+    { id: 'lambda', label: function () { return t('Thermal conductivity λ'); }, unit: 'W/m·K', get: function (m) { return m.lambda; },
+      info: function () { return t('How well heat flows through the material. Higher spreads heat and evens out temperature differences.'); } },
+    { id: 'stab', label: function () { return t('Thermal stability λ/α'); }, fixedUnit: 'W/µm', get: function (m) { return m.lambda && m.alpha ? m.lambda / m.alpha : null; },
+      info: function () { return t('Conductivity divided by expansion: the higher it is, the less a part distorts when heat flows through it.'); } }
+  ];
+
+  function materialChartHtml() {
+    return '<section class="card mat-chart" style="margin-top:16px" aria-labelledby="matChartTitle"><h3 id="matChartTitle">' + esc(t('Compare materials')) + '</h3>' +
+      '<div class="chip-row" role="group" aria-label="' + esc(t('Property to compare')) + '">' + MAT_METRICS.map(function (mt, k) {
+        return '<button type="button" class="chip" data-metric="' + mt.id + '" aria-pressed="' + (k ? 'false' : 'true') + '">' + esc(mt.label()) + '</button>';
+      }).join('') + '</div><p class="mat-info" id="matInfo"></p><ol class="bars" id="matBars"></ol></section>';
+  }
+
+  function drawMaterialChart(id) {
+    var mt = MAT_METRICS.filter(function (x) { return x.id === id; })[0] || MAT_METRICS[0];
+    document.querySelectorAll('.mat-chart .chip').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.metric === mt.id)); });
+    var unit = mt.fixedUnit || U.du(mt.unit);
+    var rows = PEC.MATERIALS.map(function (m) {
+      var v = mt.get(m);
+      return { name: t(m.name), v: v === null || v === undefined ? null : mt.unit ? U.toDisplay(v, mt.unit) : v };
+    }).filter(function (r) { return r.v !== null && isFinite(r.v); });
+    rows.sort(function (a, b) { return mt.low ? a.v - b.v : b.v - a.v; });
+    var max = Math.max.apply(null, rows.map(function (r) { return r.v; }));
+    $('#matInfo').textContent = mt.info() + (mt.low ? ' ' + t('Sorted from lowest to highest.') : '');
+    var host = $('#matBars');
+    host.innerHTML = rows.map(function (r, k) {
+      return '<li><span class="bar-name">' + esc(r.name) + '</span><span class="bar-track"><span class="bar-fill' + (k < 3 ? ' top' : '') + '" data-w="' + (r.v / max * 100).toFixed(1) + '"></span></span><span class="bar-val">' + esc(PEC.fmt(r.v, 3)) + ' <small>' + esc(unit) + '</small></span></li>';
+    }).join('');
+    // Grow the bars from zero (instantly with reduced motion).
+    var fills = host.querySelectorAll('.bar-fill');
+    var grow = function () { fills.forEach(function (f, k) { f.style.transitionDelay = (reducedMotion.matches ? 0 : k * 25) + 'ms'; f.style.width = Math.max(+f.dataset.w, 0.5) + '%'; }); };
+    if (reducedMotion.matches) grow(); else root.requestAnimationFrame(function () { root.requestAnimationFrame(grow); });
+  }
+
+  function bindMaterialChart() {
+    var chart = $('.mat-chart');
+    if (!chart) return;
+    chart.addEventListener('click', function (e) { var b = e.target.closest('[data-metric]'); if (b) { state.metric = b.dataset.metric; drawMaterialChart(b.dataset.metric); } });
+    drawMaterialChart(state.metric || 'E');
+  }
+
+  // ------------------------------------------------------------------ Glossary
+  function glossSlug(term) { return 'g-' + term.toLowerCase().replace(/[^a-z0-9]+/g, '-'); }
+
+  function openGlossary() {
+    stopAnim(true);
+    stopHome();
+    state.view = GLOSSARY_VIEW;
+    state.def = null;
+    store.setLastCalc(GLOSSARY_VIEW);
+    document.body.classList.remove('nav-open');
+    setUrl('#/' + GLOSSARY_VIEW);
+    setTitle(t('Glossary'));
+    renderNav($('#search').value);
+    var items = (PEC.GLOSSARY || []).slice().sort(function (a, b) { return t(a.term).localeCompare(t(b.term), PEC.i18n.locale()); });
+    $('#main').innerHTML = '<div class="calc-head"><h2>' + esc(t('Glossary')) + '</h2>' +
+      '<p>' + esc(t('The key ideas of precision engineering in a few lines each, with the calculators where you can try them out.')) + '</p></div>' +
+      '<input type="search" class="gloss-filter" id="glossFilter" placeholder="' + esc(t('Filter terms…')) + '" aria-label="' + esc(t('Filter terms…')) + '">' +
+      '<div class="gloss-list" id="glossList">' + items.map(function (g) {
+        return '<article class="gloss-item card" id="' + glossSlug(g.term) + '"><h3>' + esc(t(g.term)) + '</h3><p>' + esc(t(g.text)) + '</p>' +
+          '<p class="gloss-links"><span>' + esc(t('Try it:')) + '</span> ' + g.calcs.filter(function (id) { return PEC.get(id); }).map(function (id) {
+            return '<a class="pill" href="' + esc(calcHref(id)) + '" data-calc="' + id + '">' + esc(t(PEC.get(id).title)) + '</a>';
+          }).join(' ') + '</p></article>';
+      }).join('') + '</div><p class="empty" id="glossEmpty" hidden>' + esc(t('No term matches.')) + '</p>' + supportStrip();
+    $('#glossFilter').addEventListener('input', function () {
+      var f = this.value.toLowerCase(), shown = 0;
+      document.querySelectorAll('.gloss-item').forEach(function (el) { var hit = el.textContent.toLowerCase().indexOf(f) >= 0; el.hidden = !hit; if (hit) shown++; });
+      $('#glossEmpty').hidden = shown > 0;
+    });
+    enterView();
+    root.scrollTo(0, 0);
   }
 
   // ------------------------------------------------------------------ Home
@@ -838,7 +939,8 @@
       groups.map(function (g) {
         return '<div class="calc-group"><h4>' + esc(t(g.name)) + '</h4><div class="card-grid">' + g.items.map(function (id) { return calcCard(id, colors); }).join('') + '</div></div>';
       }).join('') +
-      '<div class="calc-group"><h4>' + esc(t('Reference')) + '</h4><div class="card-grid"><a class="calc-card ref-card" href="#/materials" data-calc="' + MATERIALS_VIEW + '"><span class="thumb" aria-hidden="true">' + MATERIALS_ART + '</span><span class="calc-card-text"><span class="calc-card-title">' + esc(t('Material properties')) + '</span><span class="calc-card-desc">' + esc(t('Stiffness, strength, fatigue and thermal properties of common precision engineering materials.')) + '</span></span></a></div></div>' +
+      '<div class="calc-group"><h4>' + esc(t('Reference')) + '</h4><div class="card-grid"><a class="calc-card ref-card" href="#/materials" data-calc="' + MATERIALS_VIEW + '"><span class="thumb" aria-hidden="true">' + MATERIALS_ART + '</span><span class="calc-card-text"><span class="calc-card-title">' + esc(t('Material properties')) + '</span><span class="calc-card-desc">' + esc(t('Stiffness, strength, fatigue and thermal properties of common precision engineering materials.')) + '</span></span></a>' +
+      '<a class="calc-card ref-card" href="#/glossary" data-calc="' + GLOSSARY_VIEW + '"><span class="thumb" aria-hidden="true">' + GLOSSARY_ART + '</span><span class="calc-card-text"><span class="calc-card-title">' + esc(t('Glossary')) + '</span><span class="calc-card-desc">' + esc(t('The key ideas of precision engineering in a few lines each, with the calculators where you can try them out.')) + '</span></span></a></div></div>' +
       '</section>' +
       '<section class="home-section how" aria-labelledby="howTitle"><h3 id="howTitle" class="section-title">' + esc(t('How it works')) + '</h3><ol class="steps">' +
       '<li><strong>' + esc(t('Pick a calculator')) + '</strong><span>' + esc(t('Each one covers a classic precision engineering element, with the formulas and the article it is based on.')) + '</span></li>' +
@@ -965,6 +1067,8 @@
       openHome(true);
     } else if (state.view === ABOUT_VIEW) {
       openAbout();
+    } else if (state.view === GLOSSARY_VIEW) {
+      openGlossary();
     } else {
       openMaterials();
     }
@@ -1023,6 +1127,7 @@
     if (h && h.calc === MATERIALS_VIEW) { openMaterials(); return true; }
     if (h && h.calc === ABOUT_VIEW) { openAbout(); return true; }
     if (h && h.calc === HOME_VIEW) { openHome(); return true; }
+    if (h && h.calc === GLOSSARY_VIEW) { openGlossary(); return true; }
     if (h && PEC.get(h.calc)) {
       var hasValues = Object.keys(h.values).length > 0;
       openCalc(h.calc, hasValues ? Object.assign(PEC.defaults(PEC.get(h.calc)), h.values) : null);
@@ -1041,6 +1146,7 @@
       if (b.dataset.calc === MATERIALS_VIEW) { openMaterials(); return; }
       if (b.dataset.calc === ABOUT_VIEW) { openAbout(); return; }
       if (b.dataset.calc === HOME_VIEW) { openHome(); return; }
+      if (b.dataset.calc === GLOSSARY_VIEW) { openGlossary(); return; }
       openCalc(b.dataset.calc);
       setUrl(store.toHash(state.def.id, state.values));
     });
@@ -1062,10 +1168,41 @@
       e.preventDefault();
       var id = a.dataset.calc;
       if (id === MATERIALS_VIEW) openMaterials();
+      else if (id === GLOSSARY_VIEW) openGlossary();
       else if (id === HOME_VIEW) openHome();
       else { openCalc(id); setUrl(store.toHash(state.def.id, state.values)); }
     }
     $('#main').addEventListener('click', linkClick);
+    // Hovering a calculator card plays its sketch animation in the thumbnail.
+    var hover = null, canHover = root.matchMedia && root.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    function stopThumb() {
+      if (!hover) return;
+      root.cancelAnimationFrame(hover.raf);
+      var h = hover;
+      hover = null;
+      h.thumb.innerHTML = thumbSvg(h.id, thumbColors());
+    }
+    $('#main').addEventListener('mouseover', function (e) {
+      if (!canHover || reducedMotion.matches) return;
+      var card = e.target.closest('.calc-card');
+      if (hover && hover.card === card) return;
+      stopThumb();
+      var id = card && card.dataset.calc;
+      if (!id || !PEC.get(id) || !PEC.preview.animates(id)) return;
+      var d = PEC.get(id), v = PEC.defaults(d), si = PEC.inputsToSI(d, v), res = PEC.run(d, v), colors = thumbColors(), start = null;
+      var h = hover = { card: card, id: id, thumb: card.querySelector('.thumb'), raf: 0 };
+      function frame(ts) {
+        if (hover !== h) return;
+        if (start === null) start = ts;
+        var p = PEC.preview.render(id, si, res, colors, (ts - start) % ANIM_PERIOD / ANIM_PERIOD);
+        if (p) h.thumb.innerHTML = p.svg;
+        h.raf = root.requestAnimationFrame(frame);
+      }
+      h.raf = root.requestAnimationFrame(frame);
+    });
+    $('#main').addEventListener('mouseout', function (e) {
+      if (hover && !hover.card.contains(e.relatedTarget)) stopThumb();
+    });
     $('.topbar').addEventListener('click', linkClick);
     var brand = $('#brandLink');
     if (brand) brand.href = langRoot(PAGE_LANG || 'en');

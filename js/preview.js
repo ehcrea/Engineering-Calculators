@@ -675,11 +675,21 @@
     return { svg: s.toString(), notes: anim === undefined ? [] : ['slowed down to about 2.5 s per move'], schematic: true, caption: cap };
   }
 
-  function boltPreview(i, res, c) {
+  function boltPreview(i, res, c, anim) {
     var Ls = i.Lc * (i.rB - i.rC) / (i.rS - i.rB);
     if (!(Ls > 0) || !isFinite(Ls)) return null;
     var s = Sketch(380, 330, c), notes = ['widths schematic, lengths to scale'];
-    var k = 200 / (i.Lc + Ls), x = 150, top = 50, hS = Ls * k, hC = i.Lc * k;
+    var k = 200 / (i.Lc + Ls), x = 150, top = 50, hS = Ls * k, hC = i.Lc * k, cap = '';
+    if (anim !== undefined) {
+      // Temperature change, hugely exaggerated: spacer and clamped part change by different
+      // amounts, but their sum equals the bolt's change, so the head stays seated.
+      var f = loadOf(anim), g = 0.14 / Math.max(Math.abs(i.rS), Math.abs(i.rC), Math.abs(i.rB), 1e-12) * f;
+      var base = top + hS + hC;
+      hS *= 1 + g * i.rS; hC *= 1 + g * i.rC;
+      top = base - hS - hC;
+      cap = T('temperature change {p} %: spacer and part together change as much as the bolt', { p: Math.round(f * 100) });
+      notes.push('length changes hugely exaggerated');
+    }
     s.rect(x - 60, top + hS + hC, 120, 40, { fill: 'url(#' + s.id + 'h)' });
     s.text(x, top + hS + hC + 54, T('base (thread)'), { fill: c.muted, 'font-size': 11 });
     s.rect(x - 45, top, 90, hS, { fill: c.accentSoft });
@@ -690,11 +700,11 @@
     s.text(x + 110, top + hS + hC / 2, T('clamped part'), { fill: c.muted, 'font-size': 11 });
     s.dim(x - 45, top, x - 45, top + hS, 'L_S = ' + mm(Ls), 26);
     s.dim(x - 60, top + hS, x - 60, top + hS + hC, 'L_C = ' + mm(i.Lc), 14);
-    return { svg: s.toString(), notes: notes };
+    return { svg: s.toString(), notes: notes, caption: cap };
   }
 
   // ---------------------------------------------------------------- mass moment of inertia
-  function inertiaPreview(i, res, c) {
+  function inertiaPreview(i, res, c, anim) {
     var s = Sketch(440, 280, c), notes = [], sh = i.shape, zStart = 30;
     var cx = 200, cy = 150, ax = c.accent, ox = 0.45 * Math.cos(PI / 6), oy = -0.45 * Math.sin(PI / 6);
     var axis = function (x1, y1, x2, y2, lab) {
@@ -736,6 +746,16 @@
     axis(cx, cy + half + 10, cx, cy - half - 30, sh === 'block' ? 'y' : 'x');
     axis(cx - 40 * ox / 0.45, cy - 40 * oy / 0.45, cx + 60 * ox / 0.45, cy + 60 * oy / 0.45, sh === 'block' ? 'x' : 'y');
     s.circle(cx, cy, 3, { fill: ax, stroke: 'none' });
+    if (anim !== undefined) {
+      // Spin about z: a marker runs round an ellipse around the axis, with the rotation arrow.
+      var ex = zx1 + 22, ry = Math.min(half * 0.55, 40), rx = ry * 0.32, a0 = 2 * PI * anim;
+      s.add('<ellipse' + attrs({ cx: n(ex), cy: n(cy), rx: n(rx), ry: n(ry), fill: 'none', stroke: ax, 'stroke-width': 1.2, 'stroke-dasharray': '3 3' }) + '/>');
+      for (var q = 0; q < 3; q++) {
+        var aq = a0 + q * 2 * PI / 3, px = ex + rx * Math.sin(aq), py = cy - ry * Math.cos(aq);
+        s.circle(px, py, Math.cos(aq) > 0 ? 4 : 3, { fill: Math.cos(aq) > 0 ? ax : c.bg, stroke: ax, 'stroke-width': 1.2 });
+      }
+      s.text(ex + rx + 14, cy - ry - 4, 'ω', { fill: ax, 'font-style': 'italic' });
+    }
     if (i.dp > 0) {
       var yp = Math.max(cy - half - 40, 22);
       s.line(zx0 - 30, yp, zx1 + 40, yp, { stroke: c.muted, 'stroke-width': 1, 'stroke-dasharray': '6 3 1 3' });
@@ -749,8 +769,8 @@
   }
 
   // ---------------------------------------------------------------- kinematic coupling
-  function couplingPreview(i, res, c) {
-    var s = Sketch(480, 270, c), th = i.theta;
+  function couplingPreview(i, res, c, anim) {
+    var s = Sketch(480, 270, c), th = i.theta, f = loadOf(anim);
     if (!(th > 0 && th < PI / 2)) return null;
     // Top view: ball circle, three radial grooves at 90°, 210°, 330°.
     var cx = 120, cy = 140, Rp = 80, rb = Math.min(Math.max(i.Db / i.Rc * Rp / 2, 6), 22);
@@ -767,32 +787,39 @@
     s.dim(cx, cy, cx + Rp * Math.cos(PI / 6), cy + Rp * Math.sin(PI / 6), 'R_c', 0, { labelAt: [cx + 34, cy + 6] });
     s.circle(cx, cy, 2.5, { fill: c.fg, stroke: 'none' });
     // Section through one ball in its V-groove.
-    var sx = 345, sy = 135, R = 48, ct = Math.cos(th), st = Math.sin(th);
+    var sx = 345, sy0 = 135, R = 48, ct = Math.cos(th), st = Math.sin(th), sy = sy0;
     s.text(sx, 22, T('section through one groove'), { fill: c.muted, 'font-size': 11 });
     var pL = [sx - R * st, sy + R * ct], pR = [sx + R * st, sy + R * ct], tL = [-ct, -st], tR = [ct, -st], ext = 70;
     var bottom = sy + R / ct;
     s.path('M' + n(pL[0] + tL[0] * ext) + ' ' + n(pL[1] + tL[1] * ext) + 'L' + n(sx) + ' ' + n(bottom) + 'L' + n(pR[0] + tR[0] * ext) + ' ' + n(pR[1] + tR[1] * ext) +
       'L' + n(pR[0] + tR[0] * ext) + ' ' + n(bottom + 30) + 'L' + n(pL[0] + tL[0] * ext) + ' ' + n(bottom + 30) + 'z', { fill: 'url(#' + s.id + 'h)' });
-    s.circle(sx, sy, R, { fill: c.fill2 });
+    // Animated: the ball is lowered into the groove, then the preload builds up and is released.
+    var lift = anim === undefined ? 0 : Math.max(0, 1 - anim / 0.25) * 26;
+    s.circle(sx, sy - lift, R, { fill: c.fill2 });
     s.line(sx, sy - R - 6, sx, bottom + 10, { stroke: c.muted, 'stroke-width': 0.8, 'stroke-dasharray': '4 3' });
-    [[pL, -1], [pR, 1]].forEach(function (q) {
+    var fl = anim === undefined ? 1 : lift > 0 ? 0 : Math.sin(PI * Math.min(1, (anim - 0.25) / 0.75));
+    if (fl > 0.03) [[pL, -1], [pR, 1]].forEach(function (q) {
       var p = q[0], sg = q[1];
-      s.arrow(p[0] + sg * st * 34, p[1] + ct * 34, p[0], p[1]);
+      s.arrow(p[0] + sg * st * 34 * fl, p[1] + ct * 34 * fl, p[0], p[1]);
       s.line(p[0], p[1], sx, sy, { stroke: c.muted, 'stroke-width': 0.8, 'stroke-dasharray': '2 3' });
     });
-    s.text(pR[0] + st * 34 + 12, pR[1] + ct * 34 + 4, 'N', { fill: c.accent, 'font-style': 'italic' });
+    if (fl > 0.03) s.text(pR[0] + st * 34 * fl + 12, pR[1] + ct * 34 * fl + 4, 'N', { fill: c.accent, 'font-style': 'italic' });
     s.path('M' + n(sx) + ' ' + n(sy + 22) + 'A22 22 0 0 0 ' + n(sx + 22 * st) + ' ' + n(sy + 22 * ct), { stroke: c.accent, 'stroke-width': 1 });
     s.text(sx + 12, sy + 34, 'θ', { fill: c.accent, 'font-size': 11 });
-    s.arrow(sx, sy - R - 40, sx, sy - R - 4);
-    s.text(sx + 26, sy - R - 30, 'F/3', { fill: c.accent, 'font-style': 'italic' });
-    s.dim(sx - R, sy, sx + R, sy, 'D_b = ' + mm(i.Db), 0, { labelAt: [sx, sy - 10] });
-    return { svg: s.toString(), notes: ['ball and groove enlarged in the top view'], caption: [resText(res, 'N'), resText(res, 'p_max')].filter(Boolean).join(' · ') };
+    if (fl > 0.03) {
+      s.arrow(sx, sy - lift - R - 4 - 36 * fl, sx, sy - lift - R - 4);
+      s.text(sx + 26, sy - lift - R - 30, 'F/3', { fill: c.accent, 'font-style': 'italic' });
+    }
+    if (anim === undefined) s.dim(sx - R, sy, sx + R, sy, 'D_b = ' + mm(i.Db), 0, { labelAt: [sx, sy - 10] });
+    var parts = [resText(res, 'N', fl), resText(res, 'p_max', Math.cbrt(fl))].filter(Boolean);
+    return { svg: s.toString(), notes: ['ball and groove enlarged in the top view'], caption: anim === undefined ? parts.join(' · ') : lift > 0 ? T('the ball settles into the V-groove') : caption(fl, parts) };
   }
 
   // ---------------------------------------------------------------- bolt preload: joint section and torque split
   var BOLT_DIMS = { M3: [3, 5.5, 4.57, 3.4], M4: [4, 7, 5.88, 4.5], M5: [5, 8.5, 6.88, 5.5], M6: [6, 10, 8.88, 6.6], M8: [8, 13, 11.63, 9],
     M10: [10, 16, 14.63, 11], M12: [12, 18, 16.63, 13.5], M16: [16, 24, 22.49, 17.5], M20: [20, 30, 28.19, 22], M24: [24, 36, 33.61, 26] };
-  function boltTorquePreview(i, res, c) {
+  function boltTorquePreview(i, res, c, anim) {
+    var prog = anim === undefined ? 1 : smooth(Math.min(1, anim / 0.75));
     var b = BOLT_DIMS[i.size];
     if (!b) return null;
     var s = Sketch(460, 330, c), k = 64 / b[1], cx = 130, d = b[0] * k, dw = (i.head === 'hex' ? b[2] : b[1]) * k, dh = b[3] * k;
@@ -815,26 +842,36 @@
     s.text(cx + W / 2 + 8, top + hk + t1 * 0.55, 'd_h = ' + mm(b[3] * 1e-3), { fill: c.muted, 'font-size': 11, 'text-anchor': 'start' });
     s.text(cx + W / 2 + 8, top + hk / 2, i.size + ' · ' + i.cls, { 'font-size': 12, 'font-weight': 600, 'text-anchor': 'start' });
     var Fm = resItem(res, 'F_Mzul');
-    if (Fm) {
-      s.arrow(cx + W / 2 + 30, top + hk + t1 + 30, cx + W / 2 + 30, top + hk + t1 - 20);
+    if (anim !== undefined) {
+      // Turning arrow over the head while it is being tightened.
+      var rot = 2 * PI * 3 * prog, rr = dw / 2 + 10, a1 = rot - 1.2, a2 = rot + 1.2;
+      if (prog < 1) s.path('M' + n(cx + rr * Math.cos(a1)) + ' ' + n(top - 8 + 0.3 * rr * Math.sin(a1)) + 'A' + n(rr) + ' ' + n(0.3 * rr) + ' 0 0 1 ' + n(cx + rr * Math.cos(a2)) + ' ' + n(top - 8 + 0.3 * rr * Math.sin(a2)),
+        { stroke: c.accent, 'stroke-width': 2, 'marker-end': 'url(#' + s.id + 'a)' });
+    }
+    if (Fm && prog > 0.03) {
+      s.arrow(cx + W / 2 + 30, top + hk + t1 + 30, cx + W / 2 + 30, top + hk + t1 + 30 - 50 * prog);
       s.text(cx + W / 2 + 40, top + hk + t1 + 6, 'F_M', { fill: c.accent, 'font-style': 'italic', 'text-anchor': 'start' });
     }
     // Torque split bar.
     var parts = [['M_P', T('pitch')], ['M_G', T('thread friction')], ['M_K', T('head friction')]].map(function (p) { var r = resItem(res, p[0]); return [p[1], r ? r.value : 0]; });
     var bx = 30, by = 270, bw = 400, x = bx, fills = [c.accent, c.fill2, c.fill];
     s.text(bx, by - 12, T('Where the tightening torque goes'), { 'font-size': 11, 'font-weight': 600, 'text-anchor': 'start' });
+    var left = prog;
+    s.rect(bx, by, bw, 16, { fill: 'none', stroke: c.muted, 'stroke-width': 0.8, 'stroke-dasharray': '3 3' });
     parts.forEach(function (p, q) {
-      var w = bw * p[1];
+      var w = bw * Math.max(0, Math.min(p[1], left));
+      left -= p[1];
       s.rect(x, by, w, 16, { fill: fills[q], 'stroke-width': 1 });
       s.rect(bx + q * 135, by + 28, 10, 10, { fill: fills[q], 'stroke-width': 1 });
       s.text(bx + q * 135 + 16, by + 33, p[0] + ' ' + Math.round(p[1] * 100) + ' %', { 'font-size': 11, 'text-anchor': 'start' });
       x += w;
     });
-    return { svg: s.toString(), notes: ['plate and thread lengths schematic'] };
+    var MA = resItem(res, 'M_A');
+    return { svg: s.toString(), notes: ['plate and thread lengths schematic'], caption: anim === undefined ? '' : caption(prog, [MA ? resText(res, 'M_A', prog) : '', Fm ? resText(res, 'F_Mzul', prog) : '']) };
   }
 
   // ---------------------------------------------------------------- press fit: half-section and stress across the wall
-  function pressFitPreview(i, res, c) {
+  function pressFitPreview(i, res, c, anim) {
     var DF = i.DF, Da = i.Da, Di = i.Di > 0 ? i.Di : 0;
     if (!(Da > DF) || !(Di < DF)) return null;
     var p = resItem(res, 'p');
@@ -846,8 +883,12 @@
     var hatch = { fill: 'url(#' + s.id + 'h)' };
     s.rect(hx, y(Da / 2), Lh, (Da - DF) / 2 * k, hatch);
     s.rect(hx, y(-DF / 2), Lh, (Da - DF) / 2 * k, hatch);
-    s.rect(x0, y(DF / 2), ls, DF * k, { fill: c.fill2 });
-    if (Di > 0) s.rect(x0, y(Di / 2), ls, Di * k, { fill: c.bg });
+    // Animated: the shaft is pressed into the hub, then the stresses build up and relax again.
+    var push = anim === undefined ? 0 : (1 - smooth(Math.min(1, anim / 0.45))) * (Lh + 14);
+    var fs = anim === undefined ? 1 : anim < 0.45 ? 0 : smooth((anim - 0.45) / 0.3);
+    s.rect(x0 - push, y(DF / 2), ls, DF * k, { fill: c.fill2 });
+    if (Di > 0) s.rect(x0 - push, y(Di / 2), ls, Di * k, { fill: c.bg });
+    if (anim !== undefined && push > 1) s.arrow(x0 - push - 34, ax, x0 - push - 4, ax);
     s.line(x0 - 10, ax, x0 + ls + 10, ax, { stroke: c.muted, 'stroke-width': 0.8, 'stroke-dasharray': '8 3 2 3' });
     s.text(x0 + (hx - x0) / 2, y(DF / 2) - 10, T('shaft'), { 'font-size': 11 });
     s.text(hx + Lh / 2, y(-Da / 2) + 13, T('hub'), { 'font-size': 11, 'dominant-baseline': 'hanging' });
@@ -857,12 +898,12 @@
     if (Di > 0) s.dim(x0 + 14, y(Di / 2), x0 + 14, y(-Di / 2), 'D_i', 0, { labelAt: [x0 + 30, ax - 10] });
     if (!p || !(p.value > 0)) return { svg: s.toString(), notes: notes };
     // Lamé stresses through shaft and hub, plotted against the radius.
-    var P = p.value, a = Di / 2, b = DF / 2, cR = Da / 2, pts = { t: [], r: [] };
+    var P = p.value * (fs || 1e-9), a = Di / 2, b = DF / 2, cR = Da / 2, pts = { t: [], r: [] };
     var shaft = function (r) { var f = P * b * b / (b * b - a * a); return a > 0 ? [-f * (1 + a * a / (r * r)), -f * (1 - a * a / (r * r))] : [-P, -P]; };
     var hub = function (r) { var f = P * b * b / (cR * cR - b * b); return [f * (1 + cR * cR / (r * r)), f * (1 - cR * cR / (r * r))]; };
     for (var q = 0; q <= 30; q++) { var r = a + (b - a) * q / 30, v = shaft(Math.max(r, 1e-12)); pts.t.push([r, v[0]]); pts.r.push([r, v[1]]); }
     for (q = 0; q <= 30; q++) { r = b + (cR - b) * q / 30; v = hub(r); pts.t.push([r, v[0]]); pts.r.push([r, v[1]]); }
-    var all = pts.t.concat(pts.r).map(function (e) { return e[1]; }), vmax = Math.max.apply(null, all), vmin = Math.min.apply(null, all);
+    var all = pts.t.concat(pts.r).map(function (e) { return e[1] / (fs || 1e-9); }), vmax = Math.max.apply(null, all), vmin = Math.min.apply(null, all);
     var gx = 330, gw = 155, gy0 = 40, gh = 200, sy = function (v) { return gy0 + (vmax - v) / (vmax - vmin) * gh; }, sx = function (r) { return gx + r / cR * gw; };
     s.text(gx + gw / 2, 12, T('stress across the wall'), { fill: c.muted, 'font-size': 11 });
     s.line(gx, sy(0), gx + gw, sy(0), { stroke: c.muted, 'stroke-width': 0.8 });
@@ -874,9 +915,9 @@
     s.text(sx(b) + 6, sy(pts.t[31][1]) - 10, 'σ_t', { fill: c.accent, 'font-style': 'italic', 'text-anchor': 'start' });
     s.text(gx + gw - 4, sy(0) + 14, 'σ_r', { 'font-style': 'italic', 'text-anchor': 'end' });
     s.text(sx(b), gy0 + gh + 14, 'r = D_F/2', { fill: c.muted, 'font-size': 10 });
-    s.text(gx - 4, sy(vmax), qty(vmax, 'MPa'), { fill: c.muted, 'font-size': 10, 'text-anchor': 'end' });
-    s.text(gx - 4, sy(vmin), qty(vmin, 'MPa'), { fill: c.muted, 'font-size': 10, 'text-anchor': 'end' });
-    return { svg: s.toString(), notes: notes, caption: resText(res, 'p') };
+    s.text(gx - 4, sy(vmax), qty(vmax * fs || 0, 'MPa'), { fill: c.muted, 'font-size': 10, 'text-anchor': 'end' });
+    s.text(gx - 4, sy(vmin), qty(vmin * fs || 0, 'MPa'), { fill: c.muted, 'font-size': 10, 'text-anchor': 'end' });
+    return { svg: s.toString(), notes: notes, caption: anim === undefined ? resText(res, 'p') : push > 1 ? T('pressing the shaft into the hub') : T('joint pressure {p}', { p: resText(res, 'p', fs).replace(/^p = /, '') }) };
   }
 
   var PREVIEWS = {
@@ -902,7 +943,8 @@
   };
   // Calculators whose sketch can be animated (render with an `anim` phase).
   var ANIMATED = ['leaf-spring', 'rod-spring', 'folded-leaf-spring', 'flexure-hinge', 'cross-spring-pivot', 'beam-bending',
-    'buckling', 'hertz-contact', 'equivalent-stiffness', 'impact-force', 'motion-profile'];
+    'buckling', 'hertz-contact', 'equivalent-stiffness', 'impact-force', 'motion-profile',
+    'thermal-bolt-compensation', 'mass-moment-of-inertia', 'kinematic-coupling', 'bolt-preload', 'press-fit'];
 
   // Returns {svg, notes, caption?} or null when the calculator has no preview or the inputs can't be drawn.
   // `anim` (optional) is the animation phase in [0, 1); leave it out for the static sketch.
