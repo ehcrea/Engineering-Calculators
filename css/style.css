@@ -118,6 +118,12 @@ main { padding: 20px 24px 48px; max-width: 1280px; min-width: 0; }
 .calc-actions .more-actions { display: contents; }
 
 .grid { display: grid; grid-template-columns: minmax(300px, 420px) minmax(0, 1fr); gap: 18px; align-items: start; }
+/* Calculator: form and theory on the left, sketch and results on the right; on narrow screens
+   the theory comes after the results. */
+.calc-grid { grid-template-areas: "form side" "theory side"; grid-template-rows: auto 1fr; }
+.calc-grid > #form { grid-area: form; }
+.calc-grid > .calc-side { grid-area: side; min-width: 0; }
+.calc-grid > .theory { grid-area: theory; align-self: start; }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; min-width: 0; }
 .card h3 { margin: 0 0 8px; font-size: 14px; }
 .about h3:not(:first-child) { margin-top: 16px; }
@@ -175,30 +181,16 @@ table.results tr.bad td.val { color: var(--bad); }
 .corrections .refs { margin: 0; padding-left: 22px; font-size: 12px; line-height: 1.55; color: var(--muted); }
 .mat-note { font-size: 10px; margin-left: 2px; cursor: help; }
 
-/* Theory help next to the calculator title */
+/* Theory: "?" next to the calculator title jumps to the "How it works" card */
 .title-row { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
 .title-row h2 { margin: 0; }
-.help { position: relative; flex: none; }
 .help-btn {
-  width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--accent); background: var(--accent-soft);
-  color: var(--accent); font-weight: 700; font-size: 14px; line-height: 1; cursor: help; padding: 0;
+  flex: none; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--accent); background: var(--accent-soft);
+  color: var(--accent); font-weight: 700; font-size: 14px; line-height: 1; cursor: pointer; padding: 0;
+  transition: background-color .15s, color .15s, transform .15s;
 }
-.help-btn:hover, .help-btn[aria-expanded="true"] { background: var(--accent); color: var(--accent-fg); }
+.help-btn:hover { background: var(--accent); color: var(--accent-fg); transform: scale(1.08); }
 .help-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.help-pop {
-  position: absolute; top: calc(100% + 8px); left: 0; z-index: 20;
-  width: min(460px, calc(100vw - 32px)); max-height: min(70vh, 560px); overflow-y: auto;
-  background: var(--surface); color: var(--fg); border: 1px solid var(--border); border-radius: var(--radius);
-  box-shadow: 0 10px 30px rgb(0 0 0 / .18); padding: 12px 14px; font-size: 13px;
-}
-.help-pop[hidden] { display: none; }
-.help-pop h3 { margin: 0 0 6px; font-size: 14px; }
-.help-pop h4 { margin: 10px 0 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
-.help-pop p { margin: 0 0 4px; color: var(--fg); max-width: none; }
-.help-pop ul { margin: 0; padding-left: 18px; }
-.help-pop li { margin: 2px 0; }
-.help-pop .help-tip { margin-top: 10px; color: var(--accent); }
-.help-pop .help-src { margin-top: 8px; font-size: 12px; }
 
 /* Geometry preview */
 .preview { margin-bottom: 18px; }
@@ -239,6 +231,7 @@ dialog::backdrop { background: rgb(0 0 0 / .35); }
 
 @media (max-width: 1000px) {
   .grid { grid-template-columns: minmax(0, 1fr); }
+  .calc-grid { grid-template-areas: "form" "side" "theory"; grid-template-rows: auto; }
 }
 @media (max-width: 760px) {
   .layout { grid-template-columns: 1fr; }
@@ -254,8 +247,6 @@ dialog::backdrop { background: rgb(0 0 0 / .35); }
   .topbar { gap: 8px; padding: 10px 12px; }
   .topbar h1 { font-size: 15px; }
   main { padding: 16px 16px 40px; }
-  .help { position: static; }
-  .title-row { position: relative; }
   .field { grid-template-columns: minmax(0, 1fr) 104px 52px; }
   .field.wide { grid-template-columns: minmax(0, 1fr); }
   .calc-actions .more-toggle { display: inline-block; }
@@ -273,7 +264,8 @@ dialog::backdrop { background: rgb(0 0 0 / .35); }
 }
 
 @media print {
-  .topbar, .sidebar, .calc-actions, .project, .no-print, .help, #btnAnim, .preview-caption { display: none !important; }
+  .topbar, .sidebar, .calc-actions, .project, .no-print, .help-btn, #btnAnim, .preview-caption, .related, .support-strip, .theory { display: none !important; }
+  .calc-grid { grid-template-areas: "form side"; }
   .layout { display: block; }
   body { background: #fff; color: #000; }
   .card { border: 0; padding: 0; }
@@ -283,3 +275,141 @@ dialog::backdrop { background: rgb(0 0 0 / .35); }
 /* Theme switch: square icon button with the icon exactly centred (same in every ehcrea calculator). */
 .topbar #btnTheme { width: 34px; height: 34px; padding: 0; justify-content: center; flex: none; }
 @media (max-width: 480px) { .topbar #btnTheme { width: 33px; height: 33px; } }
+
+/* Header title links to the home page */
+.topbar h1 a.brand { color: inherit; text-decoration: none; }
+.topbar h1 a.brand:hover { color: var(--accent); }
+.nav-home { margin-top: 10px; }
+
+/* ------------------------------------------------------------------ Motion */
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes flash { from { background: color-mix(in srgb, var(--accent) 22%, transparent); } to { background: transparent; } }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
+@keyframes fadeSwap { from { opacity: 0; transform: scale(.98); } to { opacity: 1; transform: none; } }
+main.enter > * { animation: rise .35s ease-out both; }
+main.enter > *:nth-child(2) { animation-delay: .04s; }
+main.enter > *:nth-child(3) { animation-delay: .08s; }
+main.enter > *:nth-child(n+4) { animation-delay: .12s; }
+table.results tr.changed td { animation: flash 1s ease-out; }
+.card.pulse { animation: pulse .9s ease-out; }
+.btn, .pill, .calc-card { transition: background-color .15s, border-color .15s, box-shadow .2s, transform .2s, opacity .4s; }
+.btn:active { transform: translateY(1px); }
+
+/* ------------------------------------------------------------------ Theory card */
+.theory h3 { display: flex; align-items: center; gap: 8px; }
+.theory-icon { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: var(--accent-fg); font-size: 12px; }
+.theory h4 { margin: 12px 0 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.theory p { margin: 0 0 4px; font-size: 13.5px; line-height: 1.55; }
+.theory ul { margin: 0; padding-left: 0; list-style: none; font-size: 13.5px; line-height: 1.5; }
+.theory li { position: relative; padding-left: 18px; margin: 5px 0; }
+.theory .theory-points li::before { content: ""; position: absolute; left: 3px; top: .55em; width: 7px; height: 7px; border-radius: 2px; background: var(--accent); transform: rotate(45deg); }
+.theory .theory-assume li { color: var(--muted); font-size: 12.5px; }
+.theory .theory-assume li::before { content: "–"; position: absolute; left: 4px; }
+.theory .help-tip { margin-top: 10px; color: var(--accent); font-size: 13px; }
+.theory .help-src { margin-top: 8px; font-size: 12.5px; }
+.theory:focus { outline: none; }
+
+/* Utilisation bar under a result label */
+.meter { display: block; height: 5px; margin-top: 4px; max-width: 220px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.meter > span { display: block; height: 100%; border-radius: 3px; background: var(--good); transition: width .4s ease-out; }
+.meter-high > span { background: #c77700; }
+.meter-over > span { background: var(--bad); }
+
+/* ------------------------------------------------------------------ Calculator cards */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.card-grid.compact { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.calc-card {
+  display: flex; flex-direction: column; min-width: 0; color: inherit; text-decoration: none;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+}
+.calc-card:hover, .calc-card:focus-visible { border-color: var(--accent); box-shadow: 0 8px 24px -12px color-mix(in srgb, var(--accent) 60%, transparent); transform: translateY(-2px); }
+.calc-card .thumb { display: grid; place-items: center; height: 128px; padding: 10px; background: linear-gradient(180deg, var(--surface-2), var(--surface)); border-bottom: 1px solid var(--border); color: var(--fg); }
+.calc-card .thumb svg { width: 100%; height: 100%; }
+.calc-card-text { display: grid; gap: 4px; padding: 10px 12px 12px; }
+.calc-card-title { font-weight: 650; }
+.calc-card:hover .calc-card-title { color: var(--accent); }
+.calc-card-desc { font-size: 12.5px; color: var(--muted); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.calc-card.small { flex-direction: row; align-items: center; }
+.calc-card.small .thumb { width: 84px; height: 64px; flex: none; padding: 4px; border-bottom: 0; border-right: 1px solid var(--border); }
+.calc-card.small .calc-card-text { padding: 8px 12px; }
+.calc-card.small .calc-card-title { font-size: 13.5px; }
+.calc-card.reveal { opacity: 0; transform: translateY(12px); }
+.calc-card.reveal.shown { opacity: 1; transform: none; }
+.calc-card.reveal.shown:hover { transform: translateY(-2px); }
+
+.related { margin-top: 24px; }
+.related h3, .home-section h3 { font-size: 15px; margin: 0 0 10px; }
+
+/* Support strip under each view */
+.support-strip { margin-top: 28px; padding: 16px 18px; border: 1px solid var(--border); border-radius: 10px; background: var(--accent-soft); display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.support-strip p { margin: 0; flex: 1 1 320px; font-size: 13.5px; }
+.support-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.support-strip a.btn-support { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; background: #d6303a; color: #fff; font-weight: 600; font-size: 13px; text-decoration: none; }
+.support-strip a.btn-support:hover { background: #c42b35; }
+.pill { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 5px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: inherit; font-weight: 600; font-size: 13px; text-decoration: none; cursor: pointer; }
+.pill:hover { border-color: currentColor; }
+
+/* ------------------------------------------------------------------ Home */
+.hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 28px; align-items: center; padding: 8px 0 8px; }
+.hero .eyebrow { margin: 0 0 8px; font-size: 12px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.hero h2 { margin: 0 0 12px; font-size: clamp(26px, 3.4vw, 38px); line-height: 1.12; letter-spacing: -.01em; }
+.hero .lead { margin: 0 0 18px; font-size: 15.5px; line-height: 1.55; color: var(--muted); max-width: 56ch; }
+.hero-cta { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn.big { padding: 10px 16px; font-size: 15px; font-weight: 600; border-radius: 8px; text-decoration: none; white-space: normal; }
+.hero-art { margin: 0; position: relative; padding: 14px; border: 1px solid var(--border); border-radius: 14px; background:
+  radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--muted) 28%, transparent) 1px, transparent 0) 0 0 / 16px 16px, var(--surface); }
+.hero-sketch { height: 300px; display: grid; place-items: center; }
+.hero-sketch svg { width: 100%; height: 100%; }
+.hero-sketch.swap { animation: fadeSwap .5s ease-out; }
+.hero-art figcaption { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; font-size: 13px; font-weight: 600; }
+.hero-art figcaption a { text-decoration: none; }
+.hero-art figcaption a:hover { text-decoration: underline; }
+.hero-dots { display: flex; gap: 5px; }
+.hero-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--border); transition: background-color .3s, width .3s; }
+.hero-dots i.on { width: 18px; border-radius: 4px; background: var(--accent); }
+
+.stats { list-style: none; margin: 22px 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.stats li { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.stats strong { font-size: 26px; line-height: 1.1; color: var(--accent); font-variant-numeric: tabular-nums; }
+.stats span { font-size: 12.5px; color: var(--muted); }
+
+.home-section { margin-top: 26px; }
+.home-section:focus { outline: none; }
+.section-title { font-size: 18px !important; }
+.calc-group h4 { margin: 18px 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.ref-card .thumb { color: var(--muted); }
+
+.tip-card { display: flex; gap: 14px; margin-top: 22px; padding: 16px 18px; border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 10px; background: var(--surface); }
+.tip-icon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); }
+.tip-body { min-width: 0; }
+.tip-body h3 { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); }
+.tip-body p { margin: 0; font-size: 15px; line-height: 1.5; }
+.tip-body .tip-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 10px; font-size: 13px; }
+#tipText { animation: rise .35s ease-out; }
+
+.steps { list-style: none; counter-reset: step; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.steps li { counter-increment: step; position: relative; display: grid; gap: 4px; padding: 14px 14px 14px 54px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.steps li::before { content: counter(step); position: absolute; left: 14px; top: 13px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--accent-fg); font-weight: 700; }
+.steps span { font-size: 13px; color: var(--muted); }
+
+@media (max-width: 1000px) {
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .hero-sketch { height: 240px; }
+  .steps { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card-grid { grid-template-columns: minmax(0, 1fr); }
+  .calc-card:not(.small) { flex-direction: row; }
+  .calc-card:not(.small) .thumb { width: 104px; height: auto; min-height: 92px; flex: none; border-bottom: 0; border-right: 1px solid var(--border); }
+  .calc-card-desc { -webkit-line-clamp: 2; }
+  .hero-sketch { height: 200px; }
+  .tip-card { padding: 14px; }
+  .tip-icon { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main.enter > *, table.results tr.changed td, .card.pulse, .hero-sketch.swap, #tipText { animation: none !important; }
+  .btn, .pill, .calc-card, .meter > span { transition: none !important; }
+  .calc-card:hover, .calc-card:focus-visible { transform: none; }
+}

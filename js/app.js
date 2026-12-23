@@ -9,13 +9,41 @@
 
   // Units of the properties in PEC.MATERIALS.
   var MAT_UNITS = { E: 'GPa', nu: '-', sy: 'MPa', sf: 'MPa', su: 'MPa', rho: 'kg/m³', alpha: 'µm/m·K' };
-  var MATERIALS_VIEW = 'materials', ABOUT_VIEW = 'about';
+  var MATERIALS_VIEW = 'materials', ABOUT_VIEW = 'about', HOME_VIEW = 'home';
+  // Hand-picked next steps shown under each calculator ("Related calculators").
+  var RELATED = {
+    'leaf-spring': ['rod-spring', 'folded-leaf-spring', 'cross-spring-pivot', 'buckling'],
+    'rod-spring': ['leaf-spring', 'buckling', 'equivalent-stiffness'],
+    'folded-leaf-spring': ['leaf-spring', 'cross-spring-pivot', 'flexure-hinge'],
+    'flexure-hinge': ['cross-spring-pivot', 'leaf-spring', 'cross-section'],
+    'cross-spring-pivot': ['leaf-spring', 'flexure-hinge', 'buckling'],
+    'cross-section': ['beam-bending', 'torsion', 'buckling', 'tension-shear'],
+    'tension-shear': ['cross-section', 'thermal-expansion', 'equivalent-stiffness'],
+    'beam-bending': ['cross-section', 'buckling', 'equivalent-stiffness'],
+    'torsion': ['cross-section', 'mass-moment-of-inertia', 'beam-bending'],
+    'buckling': ['cross-section', 'beam-bending', 'rod-spring'],
+    'hertz-contact': ['kinematic-coupling', 'impact-force', 'equivalent-stiffness'],
+    'impact-force': ['hertz-contact', 'equivalent-stiffness', 'motion-profile'],
+    'equivalent-stiffness': ['mass-moment-of-inertia', 'impact-force', 'leaf-spring'],
+    'mass-moment-of-inertia': ['motion-profile', 'equivalent-stiffness', 'torsion'],
+    'kinematic-coupling': ['hertz-contact', 'bolt-preload', 'thermal-expansion'],
+    'motion-profile': ['mass-moment-of-inertia', 'impact-force', 'equivalent-stiffness'],
+    'thermal-bolt-compensation': ['bolt-preload', 'thermal-expansion', 'press-fit'],
+    'thermal-expansion': ['thermal-bolt-compensation', 'press-fit', 'kinematic-coupling'],
+    'bolt-preload': ['thermal-bolt-compensation', 'press-fit', 'tension-shear'],
+    'press-fit': ['bolt-preload', 'thermal-expansion', 'cross-section']
+  };
+  // Animated sketches that take turns in the home page showcase.
+  var SHOWCASE = ['leaf-spring', 'cross-spring-pivot', 'flexure-hinge', 'buckling', 'hertz-contact', 'beam-bending'];
   var AUTHOR_URL = 'https://ehcrea.com', PATREON_URL = 'https://www.patreon.com/ehcrea', REPO_URL = 'https://github.com/ehcrea/Engineering-Calculators';
   var INSTAGRAM_URL = 'https://www.instagram.com/ehcrea.studio', FACEBOOK_URL = 'https://www.facebook.com/ehcrea.studio';
   var INSTAGRAM_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.3" fill="currentColor"/></svg>';
+  var SHARE_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.3 10.8l7.4-4.3M8.3 13.2l7.4 4.3" stroke="currentColor" stroke-width="2"/></svg>';
+  var GITHUB_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg>';
+  var MATERIALS_ART = '<svg viewBox="0 0 160 100" width="160" height="100"><g fill="none" stroke="currentColor" stroke-width="1.5"><rect x="22" y="58" width="36" height="24" rx="2" fill="var(--sketch-fill-2)"/><rect x="62" y="40" width="36" height="42" rx="2" fill="var(--sketch-fill)"/><rect x="102" y="22" width="36" height="60" rx="2" fill="var(--accent-soft)" stroke="var(--accent)"/><path d="M14 86h132" stroke-width="2"/></g></svg>';
   var FACEBOOK_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H7.9v3h2.6V21h3z"/></svg>';
 
-  var state = { def: null, values: null, snapshotId: null, snapshotName: null, lastResult: null, anim: null };
+  var state = { view: '', def: null, values: null, snapshotId: null, snapshotName: null, lastResult: null, anim: null, home: null, prev: null };
 
   // Every calculator has its own page (leaf-spring/, de/leaf-spring/, …) so search engines can list it.
   // The loaded page says where it sits: <html data-page="de" data-calc="leaf-spring">.
@@ -66,7 +94,7 @@
       if (f && [d.title, d.category, d.description, t(d.title), t(d.category), t(d.description)].join(' ').toLowerCase().indexOf(f) < 0) return;
       (groups[d.category] = groups[d.category] || []).push(d);
     });
-    var cur = state.def ? state.def.id : [MATERIALS_VIEW, ABOUT_VIEW].filter(function (v) { return location.hash === '#/' + v; })[0] || '';
+    var cur = state.def ? state.def.id : state.view;
     var navItem = function (id, title) {
       return '<button class="nav-item' + (id === cur ? ' active" aria-current="page' : '') + '" data-calc="' + id + '">' + esc(title) + '</button>';
     };
@@ -75,6 +103,7 @@
         return '<button class="nav-item' + (d.id === cur ? ' active" aria-current="page' : '') + '" data-calc="' + d.id + '">' + esc(t(d.title)) + '</button>';
       }).join('') + '</div>';
     }).join('');
+    if (!f) html = '<div class="nav-group nav-home">' + navItem(HOME_VIEW, t('Home')) + '</div>' + html;
     var ref = '';
     if (!f || ['materials properties reference', t('Reference'), t('Material properties')].join(' ').toLowerCase().indexOf(f) >= 0) ref += navItem(MATERIALS_VIEW, t('Material properties'));
     if (!f || ['about license author', t('About')].join(' ').toLowerCase().indexOf(f) >= 0) ref += navItem(ABOUT_VIEW, t('About'));
@@ -176,8 +205,12 @@
   function openCalc(id, values, meta) {
     if (id === MATERIALS_VIEW) return openMaterials();
     if (id === ABOUT_VIEW) return openAbout();
+    if (id === HOME_VIEW) return openHome();
     var def = PEC.get(id) || PEC.list[0];
+    stopHome();
+    state.view = 'calc';
     state.def = def;
+    state.prev = null;
     var base = PEC.defaults(def);
     base._project = ''; base._notes = '';
     state.values = Object.assign(base, values || store.loadCurrent(def.id) || {});
@@ -187,9 +220,23 @@
     document.body.classList.remove('nav-open');
     renderNav($('#search').value);
     renderCalc();
+    enterView();
     setTitle(t('{name} calculator', { name: t(def.title) }));
     root.scrollTo(0, 0);
+    // Show the motion once when a calculator with an animated sketch opens.
+    if (PEC.preview.animates(def.id) && !reducedMotion.matches) startAnim(1);
   }
+
+  // Soft fade-in of a newly opened view (skipped with reduced motion, see CSS).
+  function enterView() {
+    var m = $('#main');
+    m.classList.remove('enter');
+    void m.offsetWidth;
+    m.classList.add('enter');
+  }
+
+  // Link to a calculator's own page; plain left clicks are handled in the app without a reload.
+  function calcHref(id) { return pageUrl(id); }
 
   function renderCalc() {
     var def = state.def, v = state.values;
@@ -210,24 +257,25 @@
       '<button class="btn" id="btnReset">' + esc(t('Reset')) + '</button>' +
       '</span>' +
       '</div>' +
-      '<div class="grid">' +
+      '<div class="grid calc-grid">' +
       '<form class="card" id="form" autocomplete="off" onsubmit="return false">' + form +
       '<div class="project"><div class="form-section">' + esc(t('Report')) + '</div>' +
       '<input id="f__project" data-id="_project" placeholder="' + esc(t('Project / reference')) + '" aria-label="' + esc(t('Project / reference')) + '" value="' + esc(v._project || '') + '">' +
       '<textarea id="f__notes" data-id="_notes" placeholder="' + esc(t('Notes (included in the PDF)')) + '" aria-label="' + esc(t('Notes (included in the PDF)')) + '">' + esc(v._notes || '') + '</textarea></div>' +
       '</form>' +
-      '<div><div class="card preview" id="previewCard" hidden><div class="preview-head"><h3>' + esc(t('Geometry')) + '</h3>' +
+      theoryHtml(def) +
+      '<div class="calc-side"><div class="card preview" id="previewCard" hidden><div class="preview-head"><h3>' + esc(t('Geometry')) + '</h3>' +
       (PEC.preview.animates(def.id) ? '<button class="btn small" id="btnAnim" aria-pressed="false" title="' + esc(t('Animate the sketch: load, deflect and release')) + '">' + esc(t('▶ Animate')) + '</button>' : '') +
       '</div><div id="preview" role="img" aria-label="' + esc(t('Geometry sketch: {name}', { name: t(def.title) })) + '" aria-describedby="previewNotes"></div><p class="preview-caption" id="previewCaption" hidden></p><p class="preview-notes" id="previewNotes"></p></div>' +
       '<div class="card"><h3>' + esc(t('Results')) + '</h3><div id="warnings"></div><table class="results"><tbody id="results"></tbody></table><div class="charts" id="charts"></div></div>' +
       '<div class="card formulas"><h3>' + esc(t('Formulas')) + '</h3><ul id="formulas"></ul>' +
       '<p class="disclaimer">' + (def.source ? t('Formulas from the free {link} resource. This is an independent tool, not affiliated with JPE. Check results before relying on them for critical designs.', { link: '<a href="https://www.jpe-innovations.com/precision-point/" target="_blank" rel="noopener">JPE Precision Point</a>' }) : esc(t('Check results before relying on them for critical designs.'))) + '</p></div>' +
       correctionsHtml(PEC.common.citations(def.corrections), t('Differences from the JPE article')) + '</div>' +
-      '</div>';
+      '</div>' + relatedHtml(def) + supportStrip();
 
     stopAnim(true);
     bindHelp();
-    if ($('#btnAnim')) $('#btnAnim').onclick = function () { if (state.anim) stopAnim(); else startAnim(); };
+    if ($('#btnAnim')) $('#btnAnim').onclick = function () { if (state.anim && !state.anim.once) stopAnim(); else startAnim(); };
     $('#form').addEventListener('input', onInput);
     $('#form').addEventListener('change', onInput);
     $('#btnSave').onclick = save;
@@ -315,13 +363,26 @@
     }
     state.lastResult = res;
     $('#warnings').innerHTML = res.warnings.length ? '<div class="warnings"><ul>' + res.warnings.map(function (w) { return '<li>' + esc(t(w)) + '</li>'; }).join('') + '</ul></div>' : '';
+    var prev = state.prev, now = {};
     $('#results').innerHTML = res.results.map(function (r) {
       if (r.type === 'heading') return '<tr class="section"><td colspan="4">' + esc(t(r.label)) + '</td></tr>';
-      return '<tr class="' + (r.highlight || '') + '"><td>' + esc(t(r.label)) + '</td><td class="sym">' + symHtml(r.sym) + '</td>' +
-        '<td class="val">' + esc(valueText(r.display)) + '</td><td class="unit">' + esc(unitText(r.unit)) + '</td></tr>';
+      var text = valueText(r.display), key = r.label + '|' + r.sym;
+      now[key] = text;
+      var changed = prev && prev[key] !== undefined && prev[key] !== text;
+      return '<tr class="' + (r.highlight || '') + (changed ? ' changed' : '') + '"><td>' + esc(t(r.label)) + meterHtml(r) + '</td><td class="sym">' + symHtml(r.sym) + '</td>' +
+        '<td class="val">' + esc(text) + '</td><td class="unit">' + esc(unitText(r.unit)) + '</td></tr>';
     }).join('');
+    state.prev = now;
     drawCharts();
     drawPreview();
+  }
+
+  // Utilisation results (a percentage with a good/bad verdict) get a small bar: green up to 80 %,
+  // amber up to 100 %, red above.
+  function meterHtml(r) {
+    if (r.unit !== '%' || !r.highlight || typeof r.display !== 'number' || !isFinite(r.display)) return '';
+    var v = Math.max(0, r.display), level = v > 100 ? 'over' : v > 80 ? 'high' : 'ok';
+    return '<span class="meter meter-' + level + '" aria-hidden="true"><span style="width:' + Math.min(v, 100).toFixed(1) + '%"></span></span>';
   }
 
   // Result values are numbers, or a few descriptive texts (e.g. the motion profile shape).
@@ -365,14 +426,16 @@
   var ANIM_PERIOD = 3000;
   var reducedMotion = root.matchMedia ? root.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 
-  function startAnim() {
-    stopAnim();
-    var a = state.anim = { phase: 0, start: null, raf: 0 };
+  // `cycles`: stop on its own after that many cycles (used for the one-off preview when a calculator opens).
+  function startAnim(cycles) {
+    stopAnim(true);
+    var a = state.anim = { phase: 0, start: null, raf: 0, once: !!cycles };
     var btn = $('#btnAnim');
-    if (btn) { btn.textContent = t('❚❚ Stop'); btn.setAttribute('aria-pressed', 'true'); }
+    if (btn && !cycles) { btn.textContent = t('❚❚ Stop'); btn.setAttribute('aria-pressed', 'true'); }
     function frame(ts) {
       if (state.anim !== a) return;
       if (a.start === null) a.start = ts;
+      if (cycles && ts - a.start >= cycles * ANIM_PERIOD) { stopAnim(); return; }
       // With reduced motion, step through a few still frames instead of a smooth loop.
       var t = (ts - a.start) % ANIM_PERIOD / ANIM_PERIOD;
       a.phase = reducedMotion.matches ? Math.floor(t * 4) / 4 + 0.125 : t;
@@ -391,49 +454,96 @@
     if (a && !noRedraw) drawPreview();
   }
 
-  // ------------------------------------------------------------------ Theory help ("?" next to the title)
+  // ------------------------------------------------------------------ Theory ("?" next to the title jumps to it)
   function helpHtml(def) {
-    var t = PEC.THEORY && PEC.THEORY[def.id];
-    if (!t) return '';
-    var list = function (items) { return '<ul>' + items.map(function (x) { return '<li>' + symHtml(PEC.t(x)) + '</li>'; }).join('') + '</ul>'; };
-    return '<span class="help"><button type="button" class="help-btn" id="helpBtn" aria-label="' + esc(PEC.t('Theory: how it works')) + '" aria-expanded="false" aria-controls="helpPop">?</button>' +
-      '<div class="help-pop" id="helpPop" role="region" aria-label="' + esc(PEC.t('Theory')) + '" hidden>' +
-      '<h3>' + esc(PEC.t('How it works')) + '</h3><p>' + symHtml(PEC.t(t.intro)) + '</p>' +
-      (t.points && t.points.length ? '<h4>' + esc(PEC.t('Key points')) + '</h4>' + list(t.points) : '') +
-      (t.assumptions && t.assumptions.length ? '<h4>' + esc(PEC.t('Assumptions')) + '</h4>' + list(t.assumptions) : '') +
-      (PEC.preview.animates(def.id) ? '<p class="help-tip">' + esc(PEC.t('Tip: press ▶ Animate on the sketch to see the motion.')) + '</p>' : '') +
-      (def.source ? '<p class="help-src"><a href="' + esc(def.source) + '" target="_blank" rel="noopener">' + esc(PEC.t('Full article on JPE Precision Point')) + '</a></p>' : '') +
-      '</div></span>';
+    if (!PEC.THEORY || !PEC.THEORY[def.id]) return '';
+    return '<button type="button" class="help-btn" id="helpBtn" aria-label="' + esc(t('Theory: how it works')) + '" title="' + esc(t('Theory: how it works')) + '" aria-controls="theoryCard">?</button>';
+  }
+
+  function theoryHtml(def) {
+    var th = PEC.THEORY && PEC.THEORY[def.id];
+    if (!th) return '';
+    var list = function (items, cls) { return '<ul' + (cls ? ' class="' + cls + '"' : '') + '>' + items.map(function (x) { return '<li>' + symHtml(t(x)) + '</li>'; }).join('') + '</ul>'; };
+    return '<section class="card theory" id="theoryCard" tabindex="-1" aria-labelledby="theoryTitle">' +
+      '<h3 id="theoryTitle"><span class="theory-icon" aria-hidden="true">?</span>' + esc(t('How it works')) + '</h3>' +
+      '<p class="theory-intro">' + symHtml(t(th.intro)) + '</p>' +
+      (th.points && th.points.length ? '<h4>' + esc(t('Key points')) + '</h4>' + list(th.points, 'theory-points') : '') +
+      (th.assumptions && th.assumptions.length ? '<h4>' + esc(t('Assumptions')) + '</h4>' + list(th.assumptions, 'theory-assume') : '') +
+      (PEC.preview.animates(def.id) ? '<p class="help-tip">' + esc(t('Tip: press ▶ Animate on the sketch to see the motion.')) + '</p>' : '') +
+      (def.source ? '<p class="help-src"><a href="' + esc(def.source) + '" target="_blank" rel="noopener">' + esc(t('Full article on JPE Precision Point')) + '</a></p>' : '') +
+      '</section>';
+  }
+
+  // Small sketch of a calculator with its default inputs, for cards and links.
+  function thumbSvg(id, colors) {
+    var def = PEC.get(id);
+    if (!def || !PEC.preview.has(id)) return '';
+    try {
+      var v = PEC.defaults(def);
+      var p = PEC.preview.render(id, PEC.inputsToSI(def, v), PEC.run(def, v), colors);
+      return p ? p.svg : '';
+    } catch (e) { return ''; }
+  }
+
+  function calcCard(id, colors, small) {
+    var d = PEC.get(id);
+    if (!d) return '';
+    return '<a class="calc-card' + (small ? ' small' : '') + '" href="' + esc(calcHref(id)) + '" data-calc="' + id + '">' +
+      '<span class="thumb" aria-hidden="true">' + thumbSvg(id, colors) + '</span>' +
+      '<span class="calc-card-text"><span class="calc-card-title">' + esc(t(d.title)) + '</span>' +
+      (small ? '' : '<span class="calc-card-desc">' + esc(t(d.description)) + '</span>') + '</span></a>';
+  }
+
+  function relatedHtml(def) {
+    var ids = (RELATED[def.id] || []).filter(function (id) { return PEC.get(id); });
+    if (!ids.length) return '';
+    var colors = thumbColors();
+    return '<section class="related" aria-labelledby="relatedTitle"><h3 id="relatedTitle">' + esc(t('Related calculators')) + '</h3>' +
+      '<div class="card-grid compact">' + ids.map(function (id) { return calcCard(id, colors, true); }).join('') + '</div></section>';
+  }
+
+  // Thank-you strip under every view: support, follow and source code.
+  function supportStrip() {
+    return '<aside class="support-strip" aria-label="' + esc(t('Support this project')) + '">' +
+      '<p>' + esc(t('Free and open source, built in my spare time. If these calculators help your work, please share them or support the project.')) + '</p>' +
+      '<div class="support-links">' +
+      '<a class="btn-support" href="' + PATREON_URL + '" target="_blank" rel="noopener"><span aria-hidden="true">♥</span> ' + esc(t('Support me on Patreon')) + '</a>' +
+      '<button type="button" class="pill" data-share>' + SHARE_ICON + '<span>' + esc(t('Share')) + '</span></button>' +
+      '<a class="pill" href="' + INSTAGRAM_URL + '" target="_blank" rel="noopener" aria-label="' + esc(t('ehcrea.studio on Instagram (opens in a new tab)')) + '">' + INSTAGRAM_ICON + '<span>Instagram</span></a>' +
+      '<a class="pill" href="' + REPO_URL + '" target="_blank" rel="noopener">' + GITHUB_ICON + '<span>GitHub</span></a>' +
+      '</div></aside>';
+  }
+
+  // Native share sheet where there is one (phones), otherwise copy the page link.
+  function sharePage() {
+    var url = location.href, title = document.title;
+    if (navigator.share) { navigator.share({ title: title, url: url }).catch(function () { /* cancelled */ }); return; }
+    var done = function () { toast(t('Link copied')); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { prompt(t('Copy this link:'), url); });
+    else prompt(t('Copy this link:'), url);
+  }
+
+  function thumbColors() {
+    var c = sketchColors();
+    c.bg = 'none';
+    return c;
+  }
+
+  function renderRelatedArt() {
+    var colors = thumbColors();
+    document.querySelectorAll('.related .calc-card').forEach(function (a) { a.querySelector('.thumb').innerHTML = thumbSvg(a.dataset.calc, colors); });
   }
 
   function bindHelp() {
-    var btn = $('#helpBtn'), pop = $('#helpPop');
-    if (!btn) return;
-    var wrap = btn.parentNode, timer = 0;
-    function show(v) {
-      clearTimeout(timer);
-      showHelp(v);
-    }
-    function pinned() { return btn.dataset.pinned === '1'; }
-    // Hover opens it (with a short grace period to move the mouse into the panel); a click or tap pins it open.
-    wrap.addEventListener('mouseenter', function () { show(true); });
-    wrap.addEventListener('mouseleave', function () { if (!pinned() && !wrap.contains(document.activeElement)) timer = setTimeout(function () { show(false); }, 250); });
-    btn.addEventListener('click', function (e) {
-      e.stopPropagation();
-      if (pinned()) show(false); else { show(true); btn.dataset.pinned = '1'; }
-    });
-    btn.addEventListener('focus', function () { show(true); });
-    // Close once keyboard focus leaves the button and the panel, so it never covers what gets focus next.
-    wrap.addEventListener('focusout', function () { timer = setTimeout(function () { if (!wrap.contains(document.activeElement) && !wrap.matches(':hover')) show(false); }, 150); });
-    pop.addEventListener('click', function (e) { e.stopPropagation(); });
-  }
-
-  function showHelp(v) {
-    var btn = $('#helpBtn'), pop = $('#helpPop');
-    if (!btn) return;
-    pop.hidden = !v;
-    btn.setAttribute('aria-expanded', v ? 'true' : 'false');
-    if (!v) delete btn.dataset.pinned;
+    var btn = $('#helpBtn'), card = $('#theoryCard');
+    if (!btn || !card) return;
+    btn.onclick = function () {
+      card.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
+      card.focus({ preventScroll: true });
+      card.classList.remove('pulse');
+      void card.offsetWidth;
+      card.classList.add('pulse');
+    };
   }
 
   function chartsOf(res) { return res ? (res.charts || (res.chart ? [res.chart] : [])) : []; }
@@ -623,6 +733,8 @@
   // ------------------------------------------------------------------ Materials reference
   function openMaterials() {
     stopAnim(true);
+    stopHome();
+    state.view = MATERIALS_VIEW;
     state.def = null;
     store.setLastCalc(MATERIALS_VIEW);
     document.body.classList.remove('nav-open');
@@ -651,11 +763,169 @@
       '<div class="meta">' + esc(t('Source:')) + ' <a href="https://www.jpe-innovations.com/precision-point/common-materials-selection-properties/" target="_blank" rel="noopener">JPE Precision Point – Common materials: Selection and properties</a></div></div>' +
       '<div class="card table-wrap" style="margin-top:16px"><table class="materials"><thead><tr><th>' + esc(t('Material')) + '</th>' + head('E', 'GPa') + head('ρ', 'kg/m³') + head('σ₀.₂', 'MPa') + head('σ_max', 'MPa') + head('σ_fatigue', 'MPa') + head('α', 'µm/m·K') + head('c', 'J/kg·K') + head('λ', 'W/m·K') + '<th>ν (' + esc(t('typ.')) + ')</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
       correctionsHtml({ items: cite.items.map(function (it, n) { return { text: (notes[n].corrected ? '† ' : '? ') + (n + 1) + ' ' + t(notes[n].m) + ': ' + t(it.text), nums: it.nums, raw: true }; }), refs: cite.refs }, t('Differences from the JPE table'), t('† corrected from the literature, ? JPE value kept but questionable.'));
+    enterView();
+  }
+
+  // ------------------------------------------------------------------ Home
+  // Landing page: what the site offers, an animated showcase, recently used calculators,
+  // a design insight from the theory notes and every calculator as a card with its sketch.
+  function stopHome() {
+    var h = state.home;
+    state.home = null;
+    if (h) { root.cancelAnimationFrame(h.raf); clearTimeout(h.timer); if (h.io) h.io.disconnect(); }
+  }
+
+  function tipList() {
+    var tips = [];
+    PEC.list.forEach(function (d) {
+      var th = PEC.THEORY && PEC.THEORY[d.id];
+      if (th && th.points) th.points.forEach(function (p) { tips.push({ id: d.id, text: p }); });
+    });
+    return tips;
+  }
+
+  function openHome(keepScroll) {
+    stopAnim(true);
+    stopHome();
+    var y = root.scrollY;
+    state.view = HOME_VIEW;
+    state.def = null;
+    document.body.classList.remove('nav-open');
+    setUrl('');
+    setTitle('');
+    renderNav($('#search').value);
+    var colors = thumbColors();
+    var groups = [];
+    PEC.list.forEach(function (d) {
+      var g = groups.filter(function (x) { return x.name === d.category; })[0];
+      if (!g) groups.push(g = { name: d.category, items: [] });
+      g.items.push(d.id);
+    });
+    var recent = store.recent().filter(function (id) { return PEC.get(id); }).slice(0, 4);
+    var first = recent[0] || PEC.list[0].id;
+    var stats = [
+      { n: PEC.list.length, label: t('calculators') },
+      { n: PEC.i18n.LANGS.length, label: t('languages') },
+      { n: 2, label: t('unit systems') },
+      { n: 0, label: t('sign-ups or ads'), fixed: true }
+    ];
+    var tips = tipList();
+    var h = state.home = { raf: 0, timer: 0, io: null, tips: tips, tip: Math.floor(Math.random() * tips.length), show: 0 };
+    $('#main').innerHTML =
+      '<section class="hero">' +
+      '<div class="hero-text">' +
+      '<p class="eyebrow">' + esc(t('Free · Open source · Works offline')) + '</p>' +
+      '<h2>' + esc(t('Precision Engineering Calculators')) + '</h2>' +
+      '<p class="lead">' + esc(t('Design flexures, beams, contacts, drives and bolted joints with confidence. Every calculator draws a dimensioned sketch of your design, explains the theory behind it and exports a PDF report.')) + '</p>' +
+      '<div class="hero-cta">' +
+      '<a class="btn primary big" href="' + esc(calcHref(first)) + '" data-calc="' + first + '">' + esc(recent.length ? t('Continue: {name}', { name: t(PEC.get(first).title) }) : t('Get started')) + ' <span aria-hidden="true">→</span></a>' +
+      '<a class="btn big" href="#calculators" data-scroll="allCalcs">' + esc(t('Browse all calculators')) + '</a>' +
+      '</div></div>' +
+      '<figure class="hero-art">' +
+      '<div class="hero-sketch" id="heroSketch" role="img" aria-label="' + esc(t('Animated sketches of the calculators')) + '"></div>' +
+      '<figcaption><a id="heroLink" href="#" data-calc=""></a><span class="hero-dots" aria-hidden="true">' + SHOWCASE.map(function (_, k) { return '<i data-k="' + k + '"></i>'; }).join('') + '</span></figcaption>' +
+      '</figure></section>' +
+      '<ul class="stats">' + stats.map(function (x) {
+        return '<li><strong data-count="' + x.n + '">' + (x.fixed || reducedMotion.matches ? x.n : 0) + '</strong><span>' + esc(x.label) + '</span></li>';
+      }).join('') + '</ul>' +
+      (recent.length ? '<section class="home-section" aria-labelledby="recentTitle"><h3 id="recentTitle">' + esc(t('Recently used')) + '</h3><div class="card-grid compact">' +
+        recent.map(function (id) { return calcCard(id, colors, true); }).join('') + '</div></section>' : '') +
+      '<section class="tip-card" aria-labelledby="tipTitle" aria-live="polite">' +
+      '<div class="tip-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></div>' +
+      '<div class="tip-body"><h3 id="tipTitle">' + esc(t('Design insight')) + '</h3><p id="tipText"></p>' +
+      '<p class="tip-actions"><a id="tipLink" href="#" data-calc=""></a><button type="button" class="btn small" id="tipNext">' + esc(t('Next insight')) + '</button></p></div></section>' +
+      '<section class="home-section" id="allCalcs" tabindex="-1" aria-labelledby="allTitle"><h3 id="allTitle" class="section-title">' + esc(t('All calculators')) + '</h3>' +
+      groups.map(function (g) {
+        return '<div class="calc-group"><h4>' + esc(t(g.name)) + '</h4><div class="card-grid">' + g.items.map(function (id) { return calcCard(id, colors); }).join('') + '</div></div>';
+      }).join('') +
+      '<div class="calc-group"><h4>' + esc(t('Reference')) + '</h4><div class="card-grid"><a class="calc-card ref-card" href="#/materials" data-calc="' + MATERIALS_VIEW + '"><span class="thumb" aria-hidden="true">' + MATERIALS_ART + '</span><span class="calc-card-text"><span class="calc-card-title">' + esc(t('Material properties')) + '</span><span class="calc-card-desc">' + esc(t('Stiffness, strength, fatigue and thermal properties of common precision engineering materials.')) + '</span></span></a></div></div>' +
+      '</section>' +
+      '<section class="home-section how" aria-labelledby="howTitle"><h3 id="howTitle" class="section-title">' + esc(t('How it works')) + '</h3><ol class="steps">' +
+      '<li><strong>' + esc(t('Pick a calculator')) + '</strong><span>' + esc(t('Each one covers a classic precision engineering element, with the formulas and the article it is based on.')) + '</span></li>' +
+      '<li><strong>' + esc(t('Enter your design')) + '</strong><span>' + esc(t('Results, warnings and the sketch update while you type, in metric or US units.')) + '</span></li>' +
+      '<li><strong>' + esc(t('Learn and share')) + '</strong><span>' + esc(t('Read how it works, then save, share a link or export a PDF report for your colleagues.')) + '</span></li>' +
+      '</ol></section>' +
+      supportStrip();
+    showTip(h);
+    $('#tipNext').onclick = function () { h.tip = (h.tip + 1) % h.tips.length; showTip(h); };
+    startShowcase(h);
+    countUp();
+    revealCards(h);
+    enterView();
+    if (keepScroll === true) root.scrollTo(0, y); else root.scrollTo(0, 0);
+  }
+
+  function showTip(h) {
+    var tip = h.tips[h.tip];
+    if (!tip) return;
+    $('#tipText').innerHTML = symHtml(t(tip.text));
+    var link = $('#tipLink');
+    link.href = calcHref(tip.id);
+    link.dataset.calc = tip.id;
+    link.textContent = t('Open the {name} calculator', { name: t(PEC.get(tip.id).title) }) + ' →';
+  }
+
+  // Hero: the animated sketches take turns, one load cycle each.
+  function startShowcase(h) {
+    var ids = SHOWCASE.filter(function (id) { return PEC.get(id) && PEC.preview.animates(id); });
+    var host = $('#heroSketch'), colors = thumbColors(), data = {};
+    ids.forEach(function (id) { var d = PEC.get(id), v = PEC.defaults(d); data[id] = { si: PEC.inputsToSI(d, v), res: PEC.run(d, v) }; });
+    function show(k) {
+      h.show = k;
+      var id = ids[k], link = $('#heroLink');
+      link.href = calcHref(id);
+      link.dataset.calc = id;
+      link.textContent = t(PEC.get(id).title) + ' →';
+      document.querySelectorAll('.hero-dots i').forEach(function (dot) { dot.classList.toggle('on', +dot.dataset.k === k); });
+      host.classList.remove('swap');
+      void host.offsetWidth;
+      host.classList.add('swap');
+    }
+    function draw(id, phase) {
+      var p = PEC.preview.render(id, data[id].si, data[id].res, colors, phase);
+      host.innerHTML = p ? p.svg : '';
+    }
+    show(0);
+    if (reducedMotion.matches) { draw(ids[0], 0.3); return; }
+    var start = null;
+    function frame(ts) {
+      if (state.home !== h) return;
+      if (start === null) start = ts;
+      var cyc = (ts - start) / ANIM_PERIOD, k = Math.floor(cyc) % ids.length;
+      if (k !== h.show) show(k);
+      draw(ids[k], cyc - Math.floor(cyc));
+      h.raf = root.requestAnimationFrame(frame);
+    }
+    h.raf = root.requestAnimationFrame(frame);
+  }
+
+  function countUp() {
+    if (reducedMotion.matches) return;
+    var els = document.querySelectorAll('.stats [data-count]'), start = null;
+    function frame(ts) {
+      if (start === null) start = ts;
+      var k = Math.min(1, (ts - start) / 900), e = 1 - Math.pow(1 - k, 3);
+      els.forEach(function (el) { el.textContent = Math.round(+el.dataset.count * e); });
+      if (k < 1 && state.view === HOME_VIEW) root.requestAnimationFrame(frame);
+    }
+    root.requestAnimationFrame(frame);
+  }
+
+  // Cards fade in as they scroll into view.
+  function revealCards(h) {
+    if (reducedMotion.matches || !root.IntersectionObserver) return;
+    var cards = document.querySelectorAll('#allCalcs .calc-card');
+    h.io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('shown'); h.io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -40px 0px' });
+    cards.forEach(function (c, k) { c.classList.add('reveal'); c.style.transitionDelay = (k % 4) * 60 + 'ms'; h.io.observe(c); });
   }
 
   // ------------------------------------------------------------------ About
   function openAbout() {
     stopAnim(true);
+    stopHome();
+    state.view = ABOUT_VIEW;
     state.def = null;
     store.setLastCalc(ABOUT_VIEW);
     document.body.classList.remove('nav-open');
@@ -691,7 +961,9 @@
     if (state.def) {
       renderNav($('#search').value);
       renderCalc();
-    } else if (location.hash === '#/' + ABOUT_VIEW) {
+    } else if (state.view === HOME_VIEW) {
+      openHome(true);
+    } else if (state.view === ABOUT_VIEW) {
       openAbout();
     } else {
       openMaterials();
@@ -750,6 +1022,7 @@
     var h = store.fromHash(location.hash);
     if (h && h.calc === MATERIALS_VIEW) { openMaterials(); return true; }
     if (h && h.calc === ABOUT_VIEW) { openAbout(); return true; }
+    if (h && h.calc === HOME_VIEW) { openHome(); return true; }
     if (h && PEC.get(h.calc)) {
       var hasValues = Object.keys(h.values).length > 0;
       openCalc(h.calc, hasValues ? Object.assign(PEC.defaults(PEC.get(h.calc)), h.values) : null);
@@ -767,18 +1040,41 @@
       if (!b) return;
       if (b.dataset.calc === MATERIALS_VIEW) { openMaterials(); return; }
       if (b.dataset.calc === ABOUT_VIEW) { openAbout(); return; }
+      if (b.dataset.calc === HOME_VIEW) { openHome(); return; }
       openCalc(b.dataset.calc);
       setUrl(store.toHash(state.def.id, state.values));
     });
+    // Links inside the page (home cards, related calculators, the header title) open in place;
+    // modified clicks keep the browser's own behaviour (new tab, …).
+    function linkClick(e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var share = e.target.closest('[data-share]');
+      if (share) { sharePage(); return; }
+      var sc = e.target.closest('[data-scroll]');
+      if (sc) {
+        e.preventDefault();
+        var target = document.getElementById(sc.dataset.scroll);
+        if (target) { target.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth' }); target.focus({ preventScroll: true }); }
+        return;
+      }
+      var a = e.target.closest('a[data-calc]');
+      if (!a || !a.dataset.calc) return;
+      e.preventDefault();
+      var id = a.dataset.calc;
+      if (id === MATERIALS_VIEW) openMaterials();
+      else if (id === HOME_VIEW) openHome();
+      else { openCalc(id); setUrl(store.toHash(state.def.id, state.values)); }
+    }
+    $('#main').addEventListener('click', linkClick);
+    $('.topbar').addEventListener('click', linkClick);
+    var brand = $('#brandLink');
+    if (brand) brand.href = langRoot(PAGE_LANG || 'en');
     $('#search').addEventListener('input', function (e) { renderNav(e.target.value); });
     // Skip link: move focus to the calculator without touching the URL hash (it holds the inputs).
     $('.skip-link').addEventListener('click', function (e) { e.preventDefault(); $('#main').focus(); });
-    // Close the theory panel on an outside click or Escape.
-    document.addEventListener('click', function () { if ($('#helpPop') && !$('#helpPop').hidden) showHelp(false); });
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
-      if ($('#helpPop') && !$('#helpPop').hidden) { showHelp(false); $('#helpBtn').focus(); }
-      else if (document.body.classList.contains('nav-open')) { document.body.classList.remove('nav-open'); syncMenu(); $('#menuToggle').focus(); }
+      if (document.body.classList.contains('nav-open')) { document.body.classList.remove('nav-open'); syncMenu(); $('#menuToggle').focus(); }
     });
     // Menu button: on phones it opens the calculator list as an overlay; on wider screens it
     // collapses the list so the calculator gets the full page width (remembered per browser).
@@ -814,17 +1110,17 @@
       try { localStorage.setItem('ehcrea.theme', next); } catch (e) { /* ignore */ }
       drawCharts();
       drawPreview();
+      if (state.view === HOME_VIEW) openHome(true);
+      else if (state.def) renderRelatedArt();
     };
     root.addEventListener('hashchange', function () { routeFromHash(); });
     var resizeT;
     root.addEventListener('resize', function () { clearTimeout(resizeT); resizeT = setTimeout(drawCharts, 150); });
 
+    // A calculator page opens its calculator; the site root opens the home page.
     if (!routeFromHash()) {
-      var last = store.lastCalc();
-      if (PAGE_CALC && PEC.get(PAGE_CALC)) last = PAGE_CALC;
-      if (last === MATERIALS_VIEW) openMaterials();
-      else if (last === ABOUT_VIEW) openAbout();
-      else openCalc(last && PEC.get(last) ? last : PEC.list[0].id);
+      if (PAGE_CALC && PEC.get(PAGE_CALC)) openCalc(PAGE_CALC);
+      else openHome();
     }
   }
 

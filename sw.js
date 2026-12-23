@@ -10,7 +10,7 @@
  *   the cache.
  */
 'use strict';
-const CACHE = "engineering-calculators-5869f340f86e";
+const CACHE = "engineering-calculators-dd085652d41e";
 const PREFIX = "engineering-calculators-";
 const FILES = [
   "beam-bending/",

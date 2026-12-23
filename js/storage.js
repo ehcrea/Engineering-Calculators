@@ -8,6 +8,7 @@
   var KEY_CURRENT = 'pec:v1:current';
   var KEY_SNAPSHOTS = 'pec:v1:snapshots';
   var KEY_LAST = 'pec:v1:last';
+  var KEY_RECENT = 'pec:v1:recent';
   var FORMAT = 'precision-engineering-calculators';
 
   function read(key, fallback) {
@@ -35,7 +36,18 @@
       write(KEY_CURRENT, all);
     },
     lastCalc: function () { return read(KEY_LAST, null); },
-    setLastCalc: function (id) { write(KEY_LAST, id); },
+    setLastCalc: function (id) {
+      write(KEY_LAST, id);
+      if (!PEC.get || !PEC.get(id)) return;
+      // Most recently used calculators first (shown on the home page).
+      write(KEY_RECENT, [id].concat(store.recent().filter(function (x) { return x !== id; })).slice(0, 8));
+    },
+    recent: function () {
+      var r = read(KEY_RECENT, null);
+      if (Array.isArray(r)) return r;
+      var last = read(KEY_LAST, null); // visitors from before the list existed
+      return last && PEC.get && PEC.get(last) ? [last] : [];
+    },
 
     snapshots: function () { return read(KEY_SNAPSHOTS, []) || []; },
     addSnapshot: function (calcId, name, values) {
