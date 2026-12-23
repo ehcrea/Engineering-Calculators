@@ -10,7 +10,7 @@
  *   the cache.
  */
 'use strict';
-const CACHE = "engineering-calculators-dd085652d41e";
+const CACHE = "engineering-calculators-77e108efebd0";
 const PREFIX = "engineering-calculators-";
 const FILES = [
   "beam-bending/",
@@ -82,6 +82,7 @@ const FILES = [
   "js/chart.js",
   "js/common.js",
   "js/core.js",
+  "js/glossary.js",
   "js/i18n/de.js",
   "js/i18n/es.js",
   "js/i18n/nl.js",

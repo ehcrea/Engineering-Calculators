@@ -43,6 +43,9 @@ module.exports = function collect(PEC, ROOT) {
     while ((m = re.exec(src))) add(unquote(m[1]));
   });
 
+  // Glossary terms and explanations.
+  (PEC.GLOSSARY || []).forEach(function (g) { add(g.term); add(g.text); });
+
   // Calculator definitions and everything they produce for each select option.
   PEC.list.forEach(function (def) {
     add(def.title); add(def.category); add(def.description); add(def.basis);
