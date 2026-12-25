@@ -72,7 +72,7 @@ function calcPage(l, id) {
 module.exports = {
   calcs: () => PEC.list.map((d) => d.id),
   calcPage,
-  base: 'https://ehcrea.github.io/Engineering-Calculators/',
+  base: 'https://precision.ehcrea.com/',
   repo: 'https://github.com/ehcrea/Engineering-Calculators',
   name: 'Precision Engineering Calculators',
   ogImage: 'icons/og-image.png',
