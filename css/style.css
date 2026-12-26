@@ -449,3 +449,15 @@ table.results tr.changed td { animation: flash 1s ease-out; }
 .gloss-item[hidden] { display: none; }
 @media (max-width: 640px) { .gloss-list { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .bar-fill, .chip { transition: none !important; } }
+
+/* Header logo; on phones the toolbar gets its own row, so the name is not cut off */
+.topbar .logo { width: 30px; height: 30px; flex: none; }
+@media (max-width: 640px) {
+  .topbar { flex-wrap: wrap; }
+  .topbar .spacer { display: none; }
+  .sidebar { top: 95px; }
+  .topbar h1 { flex: 1; }
+  .topbar .toolbar { flex-wrap: wrap; }
+  .topbar .btn-icon { display: none !important; }
+  .topbar .btn-label { position: static !important; width: auto !important; height: auto !important; clip: auto !important; clip-path: none !important; }
+}

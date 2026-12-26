@@ -35,7 +35,7 @@
   };
   // Animated sketches that take turns in the home page showcase.
   var SHOWCASE = ['leaf-spring', 'cross-spring-pivot', 'flexure-hinge', 'buckling', 'hertz-contact', 'beam-bending'];
-  var AUTHOR_URL = 'https://ehcrea.com', PATREON_URL = 'https://www.patreon.com/ehcrea', REPO_URL = 'https://github.com/ehcrea/Engineering-Calculators';
+  var AUTHOR_URL = 'https://ehcrea.com', TOOLS_URL = 'https://tools.ehcrea.com', PATREON_URL = 'https://www.patreon.com/ehcrea', REPO_URL = 'https://github.com/ehcrea/Engineering-Calculators';
   var INSTAGRAM_URL = 'https://www.instagram.com/ehcrea.studio', FACEBOOK_URL = 'https://www.facebook.com/ehcrea.studio';
   var INSTAGRAM_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.3" fill="currentColor"/></svg>';
   var SHARE_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.3 10.8l7.4-4.3M8.3 13.2l7.4 4.3" stroke="currentColor" stroke-width="2"/></svg>';
@@ -1038,7 +1038,7 @@
     $('#main').innerHTML = '<div class="calc-head"><h2>' + esc(t('About')) + '</h2>' +
       '<p>' + esc(t('Precision Engineering Calculators is a free set of web calculators for precision mechanical design: flexures, beams, contact, dynamics and thermal effects. It is built on the formulas of the free JPE Precision Point articles and runs entirely in your browser; your calculations are stored only on your own device.')) + '</p></div>' +
       '<div class="card about" style="margin-top:16px">' +
-      '<h3>' + esc(t('Author')) + '</h3><p>E. Tozlu · ' + link(AUTHOR_URL, 'ehcrea.com') + '</p>' +
+      '<h3>' + esc(t('Author')) + '</h3><p>E. Tozlu · ' + link(TOOLS_URL, 'tools.ehcrea.com') + ' · ' + link(AUTHOR_URL, 'ehcrea.com') + '</p>' +
       '<h3>' + esc(t('Follow ehcrea.studio')) + '</h3><p class="about-social">' +
       '<a class="social-link" href="' + INSTAGRAM_URL + '" target="_blank" rel="noopener" aria-label="' + esc(t('ehcrea.studio on Instagram (opens in a new tab)')) + '">' + INSTAGRAM_ICON + '<span>Instagram</span></a>' +
       '<a class="social-link" href="' + FACEBOOK_URL + '" target="_blank" rel="noopener" aria-label="' + esc(t('ehcrea.studio on Facebook (opens in a new tab)')) + '">' + FACEBOOK_ICON + '<span>Facebook</span></a></p>' +

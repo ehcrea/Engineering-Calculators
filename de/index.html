@@ -41,6 +41,7 @@
   <meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0f1216" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/suite.css">
   <script>
     try { var t = localStorage.getItem('ehcrea.theme') || localStorage.getItem('pec:v1:theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
     try { var l = localStorage.getItem('pec:v1:lang'); if (l) document.documentElement.lang = l; } catch (e) {}
@@ -50,16 +51,18 @@
   <a class="skip-link" href="#main" data-i18n="Skip to calculator">Zum Rechner springen</a>
   <header class="topbar">
     <button class="btn menu-toggle" id="menuToggle" aria-label="Rechnerliste ein- oder ausblenden" title="Rechnerliste ein- oder ausblenden" data-i18n-title="Show or hide the calculator list" data-i18n-aria-label="Show or hide the calculator list" aria-controls="sidebar" aria-expanded="true">☰</button>
+    <img class="logo" src="../icons/favicon.svg" alt="" width="30" height="30">
     <h1><a class="brand" id="brandLink" href="./" data-calc="home"><span data-i18n="Precision Engineering Calculators">Rechner für Präzisionstechnik</span></a> <small data-i18n="by E. Tozlu">von E. Tozlu</small></h1>
     <div class="spacer"></div>
     <div class="toolbar">
       <div class="seg" id="unitSwitch" role="group" aria-label="Einheitensystem" title="Zwischen metrischen (SI) und US-Einheiten umschalten" data-i18n-aria-label="Unit system" data-i18n-title="Switch between metric (SI) and US customary units">
         <button type="button" data-units="metric" aria-pressed="true"><span class="long" data-i18n="Metric">Metrisch</span><span class="short">SI</span></button><button type="button" data-units="us" aria-pressed="false">US</button>
       </div>
+      <button data-more class="btn" id="btnLibrary" title="Gespeicherte Berechnungen, JSON-Import/-Export" data-i18n-title="Saved calculations, JSON import/export"><svg class="btn-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h8v12l-4-3-4 3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="btn-label" data-i18n="Saved">Gespeichert</span></button>
+      <button class="btn" type="button" data-suite-help>Help</button>
+      <button data-more class="btn" id="btnAbout" type="button" title="Über" data-i18n-title="About"><svg class="btn-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="4.9" r="1" fill="currentColor"/><path d="M8 7.2v4.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="btn-label" data-i18n="About">Über</span></button>
       <select class="btn lang-select" id="langSelect" aria-label="Sprache" title="Sprache" data-i18n-title="Language" data-i18n-aria-label="Language"></select>
-      <button class="btn" id="btnLibrary" title="Gespeicherte Berechnungen, JSON-Import/-Export" data-i18n-title="Saved calculations, JSON import/export"><svg class="btn-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h8v12l-4-3-4 3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="btn-label" data-i18n="Saved">Gespeichert</span></button>
-      <button class="btn" id="btnAbout" type="button" title="Über" data-i18n-title="About"><svg class="btn-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="4.9" r="1" fill="currentColor"/><path d="M8 7.2v4.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="btn-label" data-i18n="About">Über</span></button>
-      <button class="btn" id="btnTheme" title="Helles/dunkles Design umschalten" aria-label="Design umschalten" data-i18n-title="Toggle light/dark theme" data-i18n-aria-label="Toggle theme"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button>
+      <button data-more class="btn" id="btnTheme" title="Helles/dunkles Design umschalten" aria-label="Design umschalten" data-i18n-title="Toggle light/dark theme" data-i18n-aria-label="Toggle theme"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button>
     </div>
   </header>
 
@@ -70,6 +73,15 @@
     </nav>
     <main id="main" tabindex="-1"><!--i18n:intro--><div class="calc-head"><h2>Rechner für Präzisionstechnik</h2><p class="calc-desc">Kostenlose Online-Rechner für die präzisionsmechanische Konstruktion von E. Tozlu: Blattfedern, Festkörpergelenke, Balkenbiegung, Torsion und Knickung, Hertzsche Pressung, Eigenfrequenz, Bewegungsprofile und thermische Effekte. Metrische oder US-Einheiten, PDF-Berichte. Formeln nach den frei verfügbaren Artikeln von JPE Precision Point.</p></div><h3>Festkörpergelenke</h3><ul><li><a href="leaf-spring/">Blattfeder</a>: Steifigkeit in allen sechs Richtungen, Spannung und Hub einer geraden Blattfeder bei S-förmiger (geführtes Ende) oder C-förmiger (freies Ende) Verformung.</li><li><a href="rod-spring/">Drahtfeder (Stabgelenk)</a>: Steifigkeit, Spannung und Hub einer runden Drahtfeder (Stab) bei S- oder C-förmiger Verformung.</li><li><a href="folded-leaf-spring/">Gefaltete Blattfeder</a>: Verschiebung, Steifigkeit und Spannung einer L-förmigen (gefalteten) Blattfeder, die am freien Ende durch eine Kraft unter dem Winkel θ belastet wird.</li><li><a href="flexure-hinge/">Festkörpergelenk (Kerbgelenk)</a>: Steifigkeit eines Kreiskerbgelenks am Gelenk (A) und an einem Hebelpunkt B, maximale Spannung und maximale Drehung.</li><li><a href="cross-spring-pivot/">Kreuzfedergelenk</a>: Drehsteifigkeit, Knicklast, Rollradius und maximaler Winkel eines Kreuzfedergelenks mit dem Pol bei a·L.</li></ul><h3>Balkentheorie</h3><ul><li><a href="cross-section/">Flächenträgheitsmoment</a>: Fläche, Flächenträgheitsmomente, Widerstandsmomente und Torsionskonstante gängiger Querschnitte.</li><li><a href="tension-shear/">Zug, Druck &amp; Schub</a>: Axial- und Schubspannung, Dehnung, Verlängerung und Steifigkeit eines prismatischen Stabs.</li><li><a href="beam-bending/">Balkenbiegung</a>: Biegelinie, Neigungen, Steifigkeit und Biegespannung für Standard-Lager- und Lastfälle.</li><li><a href="torsion/">Torsion</a>: Torsionskonstante, Torsionssteifigkeit, Verdrehwinkel und Schubspannung von Wellen und dünnwandigen Querschnitten (freie Verwölbung).</li><li><a href="buckling/">Euler-Knickung</a>: Kritische Euler-Knicklast einer Stütze für die Standard-Randbedingungen.</li></ul><h3>Kontakt &amp; Dynamik</h3><ul><li><a href="hertz-contact/">Hertzsche Pressung</a>: Annäherung, Kontaktdruck, Kontaktellipse und Steifigkeit zweier gekrümmter Körper (Kugel–Ebene, Kugel–Kugel, Kugel–Rille, gekreuzte Zylinder…).</li><li><a href="impact-force/">Stoßkraft</a>: Spitzenkraft, Annäherung, Dauer und Verzögerung, wenn eine Masse auf eine Feder trifft (ungedämpfter Stoß).</li><li><a href="equivalent-stiffness/">Ersatzsteifigkeit &amp; Eigenfrequenz</a>: Bis zu sechs Federn in Reihe oder parallel kombinieren und die Eigenfrequenz einer Masse auf dem Ergebnis berechnen.</li><li><a href="mass-moment-of-inertia/">Massenträgheitsmoment</a>: Masse und Massenträgheitsmomente eines Zylinders, Rohrs, Quaders oder einer Kugel um die Schwerachsen und um eine parallele Achse.</li><li><a href="kinematic-coupling/">Vorspannung einer kinematischen Kopplung</a>: Kontaktkräfte, Hertzsche Pressung und Steifigkeit einer kinematischen Kopplung mit drei Kugeln in drei V-Nuten unter vertikaler Vorspannung.</li></ul><h3>Bewegung &amp; Regelung</h3><ul><li><a href="motion-profile/">Bewegungsprofil dritter Ordnung</a>: Ruckbegrenzte Punkt-zu-Punkt-Bewegung: Phasenzeiten, Verfahrzeit und Profile von Position, Geschwindigkeit und Beschleunigung.</li></ul><h3>Thermik</h3><ul><li><a href="thermal-bolt-compensation/">Thermische Schrumpfung in Schraubverbindungen</a>: Länge der Distanzhülse, bei der der geklemmte Stapel genau so stark schrumpft wie die Schraube, sodass die Vorspannkraft bei kryogenen oder erhöhten Temperaturen erhalten bleibt.</li><li><a href="thermal-expansion/">Wärmeausdehnung</a>: Lineare Wärmeausdehnung eines Bauteils und die Differenz zwischen zwei Werkstoffen.</li></ul><h3>Verbindungen &amp; Befestigungselemente</h3><ul><li><a href="bolt-preload/">Schraubenvorspannkraft &amp; Anziehdrehmoment</a>: Maximale Montagevorspannkraft und Anziehdrehmoment einer metrischen Schraube oder Vorspannkraft und Spannung bei gegebenem Moment.</li><li><a href="press-fit/">Pressverband (Übermaßpassung)</a>: Fugenpressung, Spannungen, übertragbares Drehmoment und übertragbare Axialkraft einer in eine Nabe gepressten Welle.</li></ul><!--/i18n:intro--></main>
   </div>
+
+  <footer class="site-footer">
+    <span>© 2026 E. Tozlu</span>
+    <a href="https://tools.ehcrea.com/" data-suite="tools">More engineering tools</a>
+    <a href="https://ehcrea.com" target="_blank" rel="noopener">ehcrea.com</a>
+    <a href="https://github.com/ehcrea/Engineering-Calculators/blob/main/LICENSE" target="_blank" rel="noopener" data-suite="license">MIT License</a>
+    <a href="#help" data-suite="help">Help</a>
+    <a href="#/about" data-calc="about" data-suite="about">Über</a>
+  </footer>
 
   <dialog id="library" aria-labelledby="libTitle">
     <div class="dialog-head">
@@ -109,5 +121,7 @@
   <script src="../js/preview.js"></script>
   <script src="../js/pdf.js"></script>
   <script src="../js/app.js"></script>
+<script src="../js/help.js"></script>
+<script src="../js/suite.js" data-tool="prec"></script>
 </body>
 </html>

@@ -41,6 +41,7 @@
   <meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0f1216" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/suite.css">
   <script>
     try { var t = localStorage.getItem('ehcrea.theme') || localStorage.getItem('pec:v1:theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
     try { var l = localStorage.getItem('pec:v1:lang'); if (l) document.documentElement.lang = l; } catch (e) {}
@@ -50,16 +51,18 @@
   <a class="skip-link" href="#main" data-i18n="Skip to calculator">Skip to calculator</a>
   <header class="topbar">
     <button class="btn menu-toggle" id="menuToggle" aria-label="Show or hide the calculator list" title="Show or hide the calculator list" data-i18n-title="Show or hide the calculator list" data-i18n-aria-label="Show or hide the calculator list" aria-controls="sidebar" aria-expanded="true">☰</button>
+    <img class="logo" src="icons/favicon.svg" alt="" width="30" height="30">
     <h1><a class="brand" id="brandLink" href="./" data-calc="home"><span data-i18n="Precision Engineering Calculators">Precision Engineering Calculators</span></a> <small data-i18n="by E. Tozlu">by E. Tozlu</small></h1>
     <div class="spacer"></div>
     <div class="toolbar">
       <div class="seg" id="unitSwitch" role="group" aria-label="Unit system" title="Switch between metric (SI) and US customary units" data-i18n-aria-label="Unit system" data-i18n-title="Switch between metric (SI) and US customary units">
         <button type="button" data-units="metric" aria-pressed="true"><span class="long" data-i18n="Metric">Metric</span><span class="short">SI</span></button><button type="button" data-units="us" aria-pressed="false">US</button>
       </div>
+      <button data-more class="btn" id="btnLibrary" title="Saved calculations, JSON import/export" data-i18n-title="Saved calculations, JSON import/export"><svg class="btn-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h8v12l-4-3-4 3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="btn-label" data-i18n="Saved">Saved</span></button>
+      <button class="btn" type="button" data-suite-help>Help</button>
+      <button data-more class="btn" id="btnAbout" type="button" title="About" data-i18n-title="About"><svg class="btn-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="4.9" r="1" fill="currentColor"/><path d="M8 7.2v4.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="btn-label" data-i18n="About">About</span></button>
       <select class="btn lang-select" id="langSelect" aria-label="Language" title="Language" data-i18n-title="Language" data-i18n-aria-label="Language"></select>
-      <button class="btn" id="btnLibrary" title="Saved calculations, JSON import/export" data-i18n-title="Saved calculations, JSON import/export"><svg class="btn-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h8v12l-4-3-4 3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="btn-label" data-i18n="Saved">Saved</span></button>
-      <button class="btn" id="btnAbout" type="button" title="About" data-i18n-title="About"><svg class="btn-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="4.9" r="1" fill="currentColor"/><path d="M8 7.2v4.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="btn-label" data-i18n="About">About</span></button>
-      <button class="btn" id="btnTheme" title="Toggle light/dark theme" aria-label="Toggle theme" data-i18n-title="Toggle light/dark theme" data-i18n-aria-label="Toggle theme"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button>
+      <button data-more class="btn" id="btnTheme" title="Toggle light/dark theme" aria-label="Toggle theme" data-i18n-title="Toggle light/dark theme" data-i18n-aria-label="Toggle theme"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button>
     </div>
   </header>
 
@@ -70,6 +73,15 @@
     </nav>
     <main id="main" tabindex="-1"><!--i18n:intro--><div class="calc-head"><h2>Precision Engineering Calculators</h2><p class="calc-desc">Free online calculators for precision mechanical design by E. Tozlu: leaf springs, notch hinges and other flexures, beam bending, torsion and buckling, Hertz contact, eigenfrequency, motion profiles and thermal effects. Metric or US units, PDF reports. Formulas based on the free JPE Precision Point articles.</p></div><h3>Flexures</h3><ul><li><a href="leaf-spring/">Leaf spring</a>: Stiffness in all six directions, stress and stroke of a straight leaf spring in S-shape (guided end) or C-shape (free end) deformation.</li><li><a href="rod-spring/">Rod spring (wire flexure)</a>: Stiffness, stress and stroke of a round rod (wire) flexure in S-shape or C-shape deformation.</li><li><a href="folded-leaf-spring/">Folded leaf spring</a>: Displacement, stiffness and stress of an L-shaped (folded) leaf spring loaded at its free end by a force at angle θ.</li><li><a href="flexure-hinge/">Elastic (notch) hinge</a>: Stiffness of a circular notch hinge at the hinge (A) and at a lever point B, maximum stress and maximum rotation.</li><li><a href="cross-spring-pivot/">Cross spring pivot</a>: Rotational stiffness, buckling load, rolling radius and maximum angle of a cross spring pivot with the pole at a·L.</li></ul><h3>Beam theory</h3><ul><li><a href="cross-section/">Area moment of inertia</a>: Area, second moments of area, section moduli and torsion constant of common cross-sections.</li><li><a href="tension-shear/">Tension, compression &amp; shear</a>: Axial and shear stress, strain, elongation and stiffness of a prismatic bar.</li><li><a href="beam-bending/">Beam bending</a>: Deflection curve, slopes, stiffness and bending stress for standard support and load cases.</li><li><a href="torsion/">Torsion</a>: Torsion constant, torsional stiffness, twist angle and shear stress of shafts and thin-walled sections (free warping).</li><li><a href="buckling/">Euler buckling</a>: Critical Euler buckling load of a column for the standard end conditions.</li></ul><h3>Contact &amp; dynamics</h3><ul><li><a href="hertz-contact/">Hertz contact</a>: Approach, contact pressure, contact ellipse and stiffness for two curved bodies (sphere–plane, sphere–sphere, ball–groove, crossed cylinders…).</li><li><a href="impact-force/">Impact force</a>: Peak force, approach, duration and deceleration when a mass hits a spring (undamped collision).</li><li><a href="equivalent-stiffness/">Equivalent stiffness &amp; eigenfrequency</a>: Combine up to six springs in series or parallel and compute the eigenfrequency of a mass on the result.</li><li><a href="mass-moment-of-inertia/">Mass moment of inertia</a>: Mass and mass moments of inertia of a cylinder, tube, block or sphere about its centre axes and about a parallel axis.</li><li><a href="kinematic-coupling/">Kinematic coupling preload</a>: Contact forces, Hertz pressure and stiffness of a three-ball, three-V-groove kinematic coupling under a vertical preload.</li></ul><h3>Motion &amp; control</h3><ul><li><a href="motion-profile/">Third order motion profile</a>: Jerk-limited point-to-point move: phase times, move time and position/velocity/acceleration profiles.</li></ul><h3>Thermal</h3><ul><li><a href="thermal-bolt-compensation/">Thermal shrinkage in bolted joints</a>: Spacer length that makes the clamped stack shrink exactly as much as the bolt, keeping preload at cryogenic or elevated temperatures.</li><li><a href="thermal-expansion/">Thermal expansion</a>: Linear thermal expansion of a part and the mismatch between two materials.</li></ul><h3>Joints &amp; fasteners</h3><ul><li><a href="bolt-preload/">Bolt preload &amp; tightening torque</a>: Maximum assembly preload and tightening torque of a metric bolt, or the preload and stress from a given torque.</li><li><a href="press-fit/">Press fit (interference fit)</a>: Joint pressure, stresses, transmissible torque and axial force of a shaft pressed into a hub.</li></ul><!--/i18n:intro--></main>
   </div>
+
+  <footer class="site-footer">
+    <span>© 2026 E. Tozlu</span>
+    <a href="https://tools.ehcrea.com/" data-suite="tools">More engineering tools</a>
+    <a href="https://ehcrea.com" target="_blank" rel="noopener">ehcrea.com</a>
+    <a href="https://github.com/ehcrea/Engineering-Calculators/blob/main/LICENSE" target="_blank" rel="noopener" data-suite="license">MIT License</a>
+    <a href="#help" data-suite="help">Help</a>
+    <a href="#/about" data-calc="about" data-suite="about">About</a>
+  </footer>
 
   <dialog id="library" aria-labelledby="libTitle">
     <div class="dialog-head">
@@ -109,5 +121,7 @@
   <script src="js/preview.js"></script>
   <script src="js/pdf.js"></script>
   <script src="js/app.js"></script>
+<script src="js/help.js"></script>
+<script src="js/suite.js" data-tool="prec"></script>
 </body>
 </html>

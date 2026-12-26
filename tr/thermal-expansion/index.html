@@ -41,6 +41,7 @@
   <meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0f1216" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/suite.css">
   <script>
     try { var t = localStorage.getItem('ehcrea.theme') || localStorage.getItem('pec:v1:theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
     try { var l = localStorage.getItem('pec:v1:lang'); if (l) document.documentElement.lang = l; } catch (e) {}
@@ -50,16 +51,18 @@
   <a class="skip-link" href="#main" data-i18n="Skip to calculator">Hesaplayıcıya geç</a>
   <header class="topbar">
     <button class="btn menu-toggle" id="menuToggle" aria-label="Hesaplayıcı listesini göster veya gizle" title="Hesaplayıcı listesini göster veya gizle" data-i18n-title="Show or hide the calculator list" data-i18n-aria-label="Show or hide the calculator list" aria-controls="sidebar" aria-expanded="true">☰</button>
+    <img class="logo" src="../../icons/favicon.svg" alt="" width="30" height="30">
     <h1><a class="brand" id="brandLink" href="./" data-calc="home"><span data-i18n="Precision Engineering Calculators">Hassas Mühendislik Hesaplayıcıları</span></a> <small data-i18n="by E. Tozlu">E. Tozlu tarafından</small></h1>
     <div class="spacer"></div>
     <div class="toolbar">
       <div class="seg" id="unitSwitch" role="group" aria-label="Birim sistemi" title="Metrik (SI) ve ABD birimleri arasında geçiş yap" data-i18n-aria-label="Unit system" data-i18n-title="Switch between metric (SI) and US customary units">
         <button type="button" data-units="metric" aria-pressed="true"><span class="long" data-i18n="Metric">Metrik</span><span class="short">SI</span></button><button type="button" data-units="us" aria-pressed="false">US</button>
       </div>
+      <button data-more class="btn" id="btnLibrary" title="Kayıtlı hesaplamalar, JSON içe/dışa aktarma" data-i18n-title="Saved calculations, JSON import/export"><svg class="btn-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h8v12l-4-3-4 3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="btn-label" data-i18n="Saved">Kayıtlı</span></button>
+      <button class="btn" type="button" data-suite-help>Help</button>
+      <button data-more class="btn" id="btnAbout" type="button" title="Hakkında" data-i18n-title="About"><svg class="btn-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="4.9" r="1" fill="currentColor"/><path d="M8 7.2v4.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="btn-label" data-i18n="About">Hakkında</span></button>
       <select class="btn lang-select" id="langSelect" aria-label="Dil" title="Dil" data-i18n-title="Language" data-i18n-aria-label="Language"></select>
-      <button class="btn" id="btnLibrary" title="Kayıtlı hesaplamalar, JSON içe/dışa aktarma" data-i18n-title="Saved calculations, JSON import/export"><svg class="btn-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h8v12l-4-3-4 3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="btn-label" data-i18n="Saved">Kayıtlı</span></button>
-      <button class="btn" id="btnAbout" type="button" title="Hakkında" data-i18n-title="About"><svg class="btn-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="4.9" r="1" fill="currentColor"/><path d="M8 7.2v4.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="btn-label" data-i18n="About">Hakkında</span></button>
-      <button class="btn" id="btnTheme" title="Açık/koyu temayı değiştir" aria-label="Temayı değiştir" data-i18n-title="Toggle light/dark theme" data-i18n-aria-label="Toggle theme"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button>
+      <button data-more class="btn" id="btnTheme" title="Açık/koyu temayı değiştir" aria-label="Temayı değiştir" data-i18n-title="Toggle light/dark theme" data-i18n-aria-label="Toggle theme"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button>
     </div>
   </header>
 
@@ -70,6 +73,15 @@
     </nav>
     <main id="main" tabindex="-1"><!--i18n:intro--><div class="calc-head"><h2>Isıl genleşme hesaplayıcı</h2><p class="calc-desc">Bir parçanın doğrusal ısıl genleşmesi ve iki malzeme arasındaki uyumsuzluk.</p></div><h3>Nasıl çalışır</h3><p>Bir parçanın sıcaklığı değiştiğinde uzunluğu ΔL = α·L·ΔT kadar değişir. Hassas mekanikte bu çoğu zaman en büyük hata kaynağıdır.</p><h3>Önemli noktalar</h3><ul><li>100 mm alüminyum (α ≈ 23 µm/m·K) kelvin başına 2.3 µm uzar.</li><li>Birleştirilmiş malzemeler arasındaki uyumsuzluk kaymaya (drift) veya ısıl gerilmeye neden olur.</li><li>Düşük genleşmeli malzemeler (Invar, Zerodur, SiC) veya uyumlu çiftler kullanın ve ısıl merkezin hareket etmeyeceği şekilde tasarlayın.</li></ul><h3>Varsayımlar</h3><ul><li>Sıcaklık aralığı boyunca sabit α</li><li>Serbest genleşme</li></ul><p><a href="../">Tüm hesaplayıcılar</a> · <a href="https://www.jpe-innovations.com/precision-point/common-materials-selection-properties/">JPE Precision Point'teki makalenin tamamı</a></p><!--/i18n:intro--></main>
   </div>
+
+  <footer class="site-footer">
+    <span>© 2026 E. Tozlu</span>
+    <a href="https://tools.ehcrea.com/" data-suite="tools">More engineering tools</a>
+    <a href="https://ehcrea.com" target="_blank" rel="noopener">ehcrea.com</a>
+    <a href="https://github.com/ehcrea/Engineering-Calculators/blob/main/LICENSE" target="_blank" rel="noopener" data-suite="license">MIT License</a>
+    <a href="#help" data-suite="help">Help</a>
+    <a href="#/about" data-calc="about" data-suite="about">Hakkında</a>
+  </footer>
 
   <dialog id="library" aria-labelledby="libTitle">
     <div class="dialog-head">
@@ -109,5 +121,7 @@
   <script src="../../js/preview.js"></script>
   <script src="../../js/pdf.js"></script>
   <script src="../../js/app.js"></script>
+<script src="../../js/help.js"></script>
+<script src="../../js/suite.js" data-tool="prec"></script>
 </body>
 </html>

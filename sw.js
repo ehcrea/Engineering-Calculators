@@ -10,7 +10,7 @@
  *   the cache.
  */
 'use strict';
-const CACHE = "engineering-calculators-674eb52495db";
+const CACHE = "engineering-calculators-1bbcb2b4bf34";
 const PREFIX = "engineering-calculators-";
 const FILES = [
   "beam-bending/",
@@ -19,6 +19,7 @@ const FILES = [
   "cross-section/",
   "cross-spring-pivot/",
   "css/style.css",
+  "css/suite.css",
   "de/beam-bending/",
   "de/bolt-preload/",
   "de/buckling/",
@@ -83,6 +84,7 @@ const FILES = [
   "js/common.js",
   "js/core.js",
   "js/glossary.js",
+  "js/help.js",
   "js/i18n/de.js",
   "js/i18n/es.js",
   "js/i18n/nl.js",
@@ -93,6 +95,7 @@ const FILES = [
   "js/preview.js",
   "js/sections.js",
   "js/storage.js",
+  "js/suite.js",
   "js/theory.js",
   "kinematic-coupling/",
   "leaf-spring/",
